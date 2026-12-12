@@ -1,0 +1,52 @@
+# tagrule taxonomy v1 for the invented company "Tamsin Ridge Outfitters" (D-007).
+# This is sample data, not an industry standard (D-008). PRD section 3 defines every field.
+version: 1
+
+params:
+  required: [utm_source, utm_medium, utm_campaign]
+  optional: [utm_content, utm_term]
+
+# Canonical separator inside a value, by kind (D-009). Separator characters are _ - . /
+separators:
+  token: "-"      # utm_source, utm_medium, utm_content, utm_term
+  campaign: "_"   # utm_campaign
+
+sources:
+  vocab: [google, bing, linkedin, facebook, instagram, youtube, newsletter, partner, reddit]
+  aliases:
+    fb: facebook
+    ig: instagram
+    li: linkedin
+    yt: youtube
+    adwords: google
+    email-newsletter: newsletter
+
+mediums:
+  vocab: [cpc, paid-social, organic-social, email, referral, display, video]
+  aliases:
+    ppc: cpc
+    paidsocial: paid-social
+    social-paid: paid-social
+    e-mail: email
+
+# Allowed (source, medium) pairs. A source not listed here allows no medium.
+pairs:
+  google: [cpc, display, video]
+  bing: [cpc]
+  linkedin: [paid-social, organic-social]
+  facebook: [paid-social, organic-social]
+  instagram: [paid-social, organic-social]
+  youtube: [video, organic-social]
+  newsletter: [email]
+  partner: [referral]
+  reddit: [paid-social]
+
+# utm_campaign = {yyyymm}_{region}_{product}_{objective} (D-010)
+campaign:
+  tokens: [date, region, product, objective]
+  date:
+    min_year: 2020
+    max_year: 2029
+  region: [na, emea, apac, latam, anz]
+  product: [atlas, beacon, harbor]
+  objective: [awareness, leadgen, retarget, launch, nurture]
