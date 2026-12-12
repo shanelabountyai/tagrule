@@ -1,0 +1,135 @@
+# Golden worked examples E-01..E-56, typed by hand from docs/tagrule/PRD.md section 12.
+# Values were derived by hand and rechecked by an independent sub-agent (D-020).
+# NEVER edit an expected value to make a test pass (CLAUDE.md). If code disagrees, show both derivations.
+# U = https://shop.example.com/p ; CAMP = 202611_na_atlas_leadgen
+
+normalise:
+  - {id: E-01, input: "Google", kind: token, expected: "google"}
+  - {id: E-02, input: "  LinkedIn ", kind: token, expected: "linkedin"}
+  - {id: E-03, input: "Paid_Social", kind: token, expected: "paid-social"}
+  - {id: E-04, input: "paid social", kind: token, expected: "paid-social"}
+  - {id: E-05, input: "e-mail", kind: token, expected: "e-mail"}
+  - {id: E-06, input: "202611-NA-Atlas-LeadGen", kind: campaign, expected: "202611_na_atlas_leadgen"}
+  - {id: E-07, input: "202611__na_atlas_leadgen_", kind: campaign, expected: "202611_na_atlas_leadgen"}
+  - {id: E-08, input: "spring sale", kind: token, expected: "spring-sale"}
+  - {id: E-09, input: "Café", kind: token, expected: "café"}
+  - {id: E-10, input: "news.letter", kind: token, expected: "news-letter"}
+
+match:
+  - {id: E-11, input: "google", vocab: sources, value: "google", method: EXACT, confidence: 100}
+  - {id: E-12, input: "fb", vocab: sources, value: "facebook", method: ALIAS, confidence: 95}
+  - {id: E-13, input: "gogle", vocab: sources, value: "google", method: EDIT, confidence: 80}
+  - {id: E-14, input: "linkdin", vocab: sources, value: "linkedin", method: EDIT, confidence: 80}
+  - {id: E-15, input: "faecbook", vocab: sources, value: "facebook", method: EDIT, confidence: 80}
+  - {id: E-16, input: "instagarm", vocab: sources, value: "instagram", method: EDIT, confidence: 80}
+  - {id: E-17, input: "tiktok", vocab: sources, value: null, method: UNMAPPED, confidence: 0}
+  - {id: E-18, input: "bin", vocab: sources, value: "bing", method: EDIT, confidence: 80}
+  - {id: E-19, input: "an", vocab: region, value: null, method: AMBIGUOUS, confidence: 0}
+  - {id: E-20, input: "googleads", vocab: sources, value: null, method: UNMAPPED, confidence: 0}
+  - {id: E-21, input: "ppc", vocab: mediums, value: "cpc", method: ALIAS, confidence: 95}
+  - {id: E-22, input: "Email", vocab: mediums, value: "email", method: NORMALISE, confidence: 100}
+  - {id: E-23, input: "lnkdin", vocab: sources, value: "linkedin", method: EDIT, confidence: 60}
+  - {id: E-24, input: "bg", vocab: sources, value: null, method: UNMAPPED, confidence: 0}
+
+campaign:
+  - {id: E-25, input: "202611_na_atlas_leadgen", reasons: [], value: "202611_na_atlas_leadgen", method: EXACT, confidence: 100}
+  - {id: E-26, input: "2026-11_na_atlas_leadgen", reasons: [TOKEN_COUNT], value: null, method: UNMAPPED, confidence: 0}
+  - {id: E-27, input: "202613_na_atlas_leadgen", reasons: [DATE], value: null, method: UNMAPPED, confidence: 0}
+  - {id: E-28, input: "201912_na_atlas_leadgen", reasons: [DATE], value: null, method: UNMAPPED, confidence: 0}
+  - {id: E-29, input: "202611_na_atlass_leadgen", reasons: [PRODUCT], value: "202611_na_atlas_leadgen", method: EDIT, confidence: 80}
+  - {id: E-30, input: "202611_an_atlas_leadgen", reasons: [REGION], value: null, method: AMBIGUOUS, confidence: 0}
+  - {id: E-31, input: "202611_emea_beacon_lead-gen", reasons: [TOKEN_COUNT], value: null, method: UNMAPPED, confidence: 0}
+  - {id: E-32, input: "202611_apac_harbr_retargt", reasons: [PRODUCT, OBJECTIVE], value: "202611_apac_harbor_retarget", method: EDIT, confidence: 80}
+  - {id: E-33, input: "202611_latam_harb_retargt", reasons: [PRODUCT, OBJECTIVE], value: null, method: UNMAPPED, confidence: 0}
+
+check_url:
+  - id: E-34
+    url: "https://shop.example.com/p?utm_source=google&utm_medium=cpc&utm_campaign=202611_na_atlas_leadgen"
+    findings: []
+  - id: E-35
+    url: "https://shop.example.com/p?utm_source=Google&utm_medium=cpc&utm_campaign=202611_na_atlas_leadgen"
+    findings:
+      - {slot: utm_source, raw: "Google", codes: [T04], value: "google", method: NORMALISE, confidence: 100, detail: []}
+  - id: E-36
+    url: "https://shop.example.com/p?utm_source=google&utm_campaign=202611_na_atlas_leadgen"
+    findings:
+      - {slot: utm_medium, raw: null, codes: [T01], value: null, method: NONE, confidence: 0, detail: []}
+  - id: E-37
+    url: "https://shop.example.com/p?utm_source=fb&utm_medium=paid-social&utm_campaign=202611_emea_beacon_awareness"
+    findings:
+      - {slot: utm_source, raw: "fb", codes: [T09], value: "facebook", method: ALIAS, confidence: 95, detail: []}
+  - id: E-38
+    url: "https://shop.example.com/p?utm_source=newsletter&utm_medium=cpc&utm_campaign=202611_na_atlas_leadgen"
+    findings:
+      - {slot: pair, raw: "newsletter/cpc", codes: [T10], value: null, method: NONE, confidence: 0, detail: []}
+  - id: E-39
+    url: "https://shop.example.com/p?utm_source=tiktok&utm_medium=paid-social&utm_campaign=202611_na_atlas_leadgen"
+    findings:
+      - {slot: utm_source, raw: "tiktok", codes: [T08], value: null, method: UNMAPPED, confidence: 0, detail: []}
+  - id: E-40
+    url: "https://shop.example.com/p?utm_source=google&utm_medium=cpc&utm_source=bing&utm_campaign=202611_na_atlas_leadgen"
+    findings:
+      - {slot: utm_source, raw: "google", codes: [T02], value: "google", method: EXACT, confidence: 100, detail: [bing]}
+  - id: E-41
+    url: "https://shop.example.com/p?utm_source=google&utm_medium=cpc&utm_campain=202611_na_atlas_leadgen"
+    findings:
+      - {slot: utm_campaign, raw: null, codes: [T01], value: null, method: NONE, confidence: 0, detail: []}
+      - {slot: "key:utm_campain", raw: "utm_campain", codes: [T03], value: "utm_campaign", method: EDIT, confidence: 80, detail: []}
+  - id: E-42
+    url: "https://shop.example.com/p?UTM_Source=google&utm_medium=cpc&utm_campaign=202611_na_atlas_leadgen"
+    findings:
+      - {slot: "key:UTM_Source", raw: "UTM_Source", codes: [T03], value: "utm_source", method: NORMALISE, confidence: 100, detail: []}
+  - id: E-43
+    url: "https://shop.example.com/p?utm_source=linkedin&utm_medium=paid_social&utm_campaign=202611_na_atlas_leadgen"
+    findings:
+      - {slot: utm_medium, raw: "paid_social", codes: [T06], value: "paid-social", method: NORMALISE, confidence: 100, detail: []}
+  - id: E-44
+    url: "https://shop.example.com/p?utm_source=%20google&utm_medium=cpc&utm_campaign=202611_na_atlas_leadgen"
+    findings:
+      - {slot: utm_source, raw: " google", codes: [T05], value: "google", method: NORMALISE, confidence: 100, detail: []}
+  - id: E-45
+    url: "https://shop.example.com/p?utm_source=google&utm_medium=cpc&utm_campaign=202611_NA_Atlas_LeadGen"
+    findings:
+      - {slot: utm_campaign, raw: "202611_NA_Atlas_LeadGen", codes: [T04], value: "202611_na_atlas_leadgen", method: NORMALISE, confidence: 100, detail: []}
+  - id: E-46
+    url: "https://shop.example.com/p?utm_source=google&utm_medium=cpc&utm_campaign=202611_na_atlas_leadgen&utm_content=Hero+Banner"
+    findings:
+      - {slot: utm_content, raw: "Hero Banner", codes: [T04, T05], value: "hero-banner", method: NORMALISE, confidence: 100, detail: []}
+  - id: E-47
+    url: "https://shop.example.com/p?utm_source=newsletter&utm_medium=e-mail&utm_campaign=202611_na_atlas_leadgen"
+    findings:
+      - {slot: utm_medium, raw: "e-mail", codes: [T09], value: "email", method: ALIAS, confidence: 95, detail: []}
+  - id: E-48
+    url: "https://shop.example.com/p?utm_source=caf%C3%A9&utm_medium=cpc&utm_campaign=202611_na_atlas_leadgen"
+    findings:
+      - {slot: utm_source, raw: "café", codes: [T07, T08], value: null, method: UNMAPPED, confidence: 0, detail: []}
+  - id: E-49
+    url: "https://shop.example.com/p?utm_source=google&utm_medium=&utm_campaign=202611_na_atlas_leadgen"
+    findings:
+      - {slot: utm_medium, raw: "", codes: [T01], value: null, method: NONE, confidence: 0, detail: []}
+  - id: E-50
+    url: "https://shop.example.com/p?ref=home"
+    untagged: true
+  - id: E-51
+    url: "https://shop.example.com/p?utm_source=news.letter&utm_medium=email&utm_campaign=202611_na_atlas_leadgen"
+    findings:
+      - {slot: utm_source, raw: "news.letter", codes: [T06, T08], value: "newsletter", method: EDIT, confidence: 80, detail: []}
+
+share:
+  - id: E-52
+    rows: [[true, true, 120], [true, false, 80], [true, true, 300], [true, false, 0], [true, false, 500]]
+    affected: 420
+    total: 1000
+    untagged: 0
+    bps: 4200
+    text: "420 of 1000 sessions (42.00%)"
+  - {id: E-53, affected: 1, total: 3, bps: 3333, text: "1 of 3 sessions (33.33%)"}
+  - {id: E-54, affected: 2, total: 3, bps: 6666, text: "2 of 3 sessions (66.66%)"}
+  - {id: E-55, affected: 0, total: 0, bps: null, text: "0 of 0 sessions (n/a)"}
+  - id: E-56
+    rows: [[true, true, 200], [true, false, 300], [false, false, 500]]
+    affected: 200
+    total: 500
+    untagged: 500
+    bps: 4000
+    text: "200 of 500 sessions (40.00%)"
