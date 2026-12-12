@@ -26,7 +26,7 @@ def version() -> None:
 
 @app.command("rules-hash")
 def rules_hash_command(rules: Path = RulesOption) -> None:
-    """Print the SHA-256 of the canonical rules."""
+    """Print the SHA-256 of the canonical rules, so a run can be traced to the rules it used."""
     try:
         typer.echo(rules_hash(load_rules(rules)))
     except RulesError as exc:
@@ -36,7 +36,13 @@ def rules_hash_command(rules: Path = RulesOption) -> None:
 
 @app.command("check-url")
 def check_url_command(url: str, rules: Path = RulesOption) -> None:
-    """Check one URL against the rules. Exit 0 clean or untagged, 1 findings, 2 bad rules."""
+    """Check one URL against the rules. Exit 0 clean or untagged, 1 findings, 2 bad input.
+
+    Each finding prints as: slot: codes | raw=VALUE -> PROPOSAL [METHOD CONFIDENCE].
+    """
+    if not url.strip():
+        typer.echo("error: URL is empty", err=True)
+        raise typer.Exit(2)
     try:
         loaded = load_rules(rules)
     except RulesError as exc:
@@ -53,9 +59,10 @@ def check_url_command(url: str, rules: Path = RulesOption) -> None:
         codes = ", ".join(f"{c} {CODE_NAMES[c]}" for c in f.codes)
         p = f.proposal
         proposed = p.value if p.value is not None else "(none)"
-        line = f"{f.slot}: {codes} | raw={f.raw!r} -> {proposed} [{p.method} {p.confidence}]"
+        raw = "(absent)" if f.raw is None else repr(f.raw)
+        line = f"{f.slot}: {codes} | raw={raw} -> {proposed} [{p.method} {p.confidence}]"
         if f.detail:
-            line += f" detail={', '.join(f.detail)}"
+            line += f" detail={f.detail!r}"
         typer.echo(line)
-    typer.echo("confidence is a fixed tier by method, not measured precision")
+    typer.echo("[METHOD N]: N is the confidence, a fixed tier by method, not measured precision")
     raise typer.Exit(1)
