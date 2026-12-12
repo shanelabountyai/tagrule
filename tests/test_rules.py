@@ -2,6 +2,7 @@
 
 import copy
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -64,3 +65,65 @@ def test_loader_refusals_name_the_key(key: str, mutate: Callable[[dict[str, Any]
 def test_top_level_must_be_mapping() -> None:
     with pytest.raises(RulesError):
         parse_rules(["not", "a", "mapping"])
+
+
+# Five-lens review 2026-12-12: further refusals (D-030, D-031, D-032, D-025).
+MORE_CASES = [
+    ("params.required", _set(["params", "required"], ["utm_campaign", "utm_medium", "utm_source"])),
+    ("sources.aliases", _set(["sources", "aliases", "Google Ads"], "google")),
+    ("mediums.aliases", _set(["mediums", "aliases", "PPC"], "cpc")),
+    ("separators.campaign", _set(["separators", "campaign"], "-")),
+    ("separators.token", _set(["separators", "token"], "--")),
+    ("version", _set(["version"], "1")),
+]
+
+
+@pytest.mark.parametrize(
+    ("key", "mutate"), MORE_CASES, ids=[f"{i}-{k}" for i, (k, _) in enumerate(MORE_CASES)]
+)
+def test_more_loader_refusals_name_the_key(key: str, mutate: Callable[[dict[str, Any]], None]) -> None:
+    data = copy.deepcopy(BASE)
+    mutate(data)
+    with pytest.raises(RulesError) as info:
+        parse_rules(data)
+    assert str(info.value).startswith(key)
+
+
+def test_missing_required_key_is_refused() -> None:
+    data = copy.deepcopy(BASE)
+    del data["sources"]
+    with pytest.raises(RulesError, match=r"^sources: "):
+        parse_rules(data)
+
+
+V1_TEXT = RULES_PATH.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        # PRD 3.1: a duplicate entry is refused; YAML mapping keys included (D-032).
+        (
+            V1_TEXT.replace("    fb: facebook\n", "    fb: facebook\n    fb: instagram\n"),
+            "duplicate key 'fb'",
+        ),
+        (V1_TEXT.replace("  bing: [cpc]\n", "  bing: [cpc]\n  bing: [display]\n"), "duplicate key 'bing'"),
+        ("params: [\n", "invalid YAML at line 2"),
+        ("version: !!python/object:os.system 1\n", "invalid YAML"),
+    ],
+    ids=["dup-alias", "dup-pair", "unclosed-list", "python-tag"],
+)
+def test_load_rules_refuses_bad_files(tmp_path: Path, text: str, message: str) -> None:
+    path = tmp_path / "t.yaml"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(RulesError) as info:
+        load_rules(path)
+    assert str(info.value).startswith(str(path))
+    assert message in str(info.value)
+
+
+def test_load_rules_refuses_non_utf8(tmp_path: Path) -> None:
+    path = tmp_path / "t.yaml"
+    path.write_bytes(b"\xff\xfe")
+    with pytest.raises(RulesError, match="not valid UTF-8"):
+        load_rules(path)
