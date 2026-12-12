@@ -4,7 +4,9 @@ version: 1
 
 params:
   required: [utm_source, utm_medium, utm_campaign]
-  optional: [utm_content, utm_term]
+  # GA4 also reads utm_id, utm_source_platform, utm_creative_format and utm_marketing_tactic;
+  # they are known here so a correct key is not a T03 finding (D-029).
+  optional: [utm_content, utm_term, utm_id, utm_source_platform, utm_creative_format, utm_marketing_tactic]
 
 # Canonical separator inside a value, by kind (D-009). Separator characters are _ - . /
 separators:
