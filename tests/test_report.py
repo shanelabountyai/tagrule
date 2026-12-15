@@ -2,15 +2,19 @@
 
 import html
 import re
+from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
-from conftest import ROOT
+from conftest import ROOT, RULES_PATH
 from tagrule.audit import AuditResult, ExportRow, audit
+from tagrule.cli import app
 from tagrule.report import METHOD_LEGEND, NOT_VERIFIED, ReportInputs, render_report, visible
 from tagrule.rules import Rules
 
 U = "https://shop.example.com/p?"
+RULES = ["--rules", str(RULES_PATH)]
 CAMP = "202611_na_atlas_leadgen"
 INPUTS = ReportInputs(
     export_name="export.csv",
@@ -237,3 +241,22 @@ def test_empty_export_is_n_a(rules: Rules) -> None:
     s = section(render_report(audit([], rules), INPUTS), 2)
     assert "0 of 0 sessions (n/a)" in s
     assert "0 of 0 tagged rows" in s
+
+
+def test_committed_example_report_regenerates_byte_for_byte(tmp_path: Path) -> None:
+    # D-063: docs/demo is the output of `tagrule audit fixtures/export.csv --out docs/demo --suggest fake`.
+    result = CliRunner().invoke(
+        app,
+        ["audit", str(ROOT / "fixtures" / "export.csv"), "--out", str(tmp_path), "--suggest", "fake", *RULES],
+    )
+    assert result.exit_code == 0
+    for name in ("report.html", "fixes.csv"):
+        assert (tmp_path / name).read_bytes() == (ROOT / "docs" / "demo" / name).read_bytes(), name
+
+
+def test_committed_example_headline(rules: Rules) -> None:
+    # The numbers README and DEMO.md quote; they are computed by the audit, pinned here.
+    s = section((ROOT / "docs" / "demo" / "report.html").read_bytes(), 2)
+    assert "38969 of 69879 sessions (55.76%)" in s
+    assert "186 of 336 tagged rows" in s
+    assert "5535 sessions in 24 rows" in s

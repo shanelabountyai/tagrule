@@ -36,7 +36,16 @@ METHOD_LEGEND: tuple[tuple[str, str, str], ...] = (
     ("UNMAPPED", "0", "not in your taxonomy and nothing close enough; no proposal"),
     ("NONE", "0", "nothing to propose: a missing value or a pair rule"),
 )
-_MEANING = {m: meaning for m, _, meaning in METHOD_LEGEND}
+# A few words per fix line (D-059); the legend in section 6 has the full meaning.
+_SHORT = {
+    "EXACT": "already canonical",
+    "NORMALISE": "fixed by normalising",
+    "ALIAS": "known alias",
+    "EDIT": "nearest entry, a guess",
+    "AMBIGUOUS": "a tie, no proposal",
+    "UNMAPPED": "not in your taxonomy",
+    "NONE": "nothing to propose",
+}
 
 # PRD 9 item 7: verbatim from PRD section 15 (D-058). tests/test_report.py fails if the two differ.
 NOT_VERIFIED: tuple[str, ...] = (
@@ -73,13 +82,17 @@ h1{font-size:1.6rem;margin:.5rem 0}
 h2{font-size:1.25rem;margin:2rem 0 .5rem;border-bottom:2px solid #111}
 .notice{border:2px solid #111;padding:.5rem .75rem}
 .headline{font-size:1.25rem;font-weight:700}
-table{border-collapse:collapse;width:100%;margin:.5rem 0}
+.wrap{overflow-x:auto;margin:.5rem 0}
+.wrap:focus{outline:2px solid #111}
+table{border-collapse:collapse;width:100%}
 caption{text-align:left;font-weight:700;padding:.25rem 0}
 th,td{border:1px solid #555;padding:.25rem .4rem;text-align:left;vertical-align:top}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#eee;padding:0 .2rem;word-break:break-all}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#eee;padding:0 .2rem;overflow-wrap:anywhere}
+td code{white-space:nowrap}
 .small{font-size:.875rem}
-@media print{body{font-size:11pt}main{max-width:none;padding:0}h2{break-after:avoid}tr{break-inside:avoid}}
+@media print{body{font-size:11pt}main{max-width:none;padding:0}.wrap{overflow:visible}
+h2{break-after:avoid}tr{break-inside:avoid}}
 """.strip()
 
 
@@ -118,11 +131,14 @@ def _plural(n: int, word: str) -> str:
 
 def _table(caption: str, head: list[tuple[str, bool]], body: list[list[str]], numeric: set[int]) -> str:
     cols = "".join(f'<th scope="col"{" class=n" if num else ""}>{escape(h)}</th>' for h, num in head)
-    lines = [f"<table>\n<caption>{escape(caption)}</caption>\n<thead><tr>{cols}</tr></thead>\n<tbody>"]
+    lines = [
+        f'<div class="wrap" role="region" aria-label="{escape(caption)}" tabindex="0">',
+        f"<table>\n<caption>{escape(caption)}</caption>\n<thead><tr>{cols}</tr></thead>\n<tbody>",
+    ]
     for row in body:
         cells = "".join(f"<td{' class=n' if i in numeric else ''}>{c}</td>" for i, c in enumerate(row))
         lines.append(f"<tr>{cells}</tr>")
-    lines.append("</tbody>\n</table>")
+    lines.append("</tbody>\n</table>\n</div>")
     return "\n".join(lines)
 
 
@@ -197,7 +213,7 @@ def _fix_list(groups: list[Group], suggestions: Mapping[GroupKey, str] | None) -
             g.field,
             _code(g.raw),
             "(none)" if p.value is None else _code(p.value),
-            f'{p.method}<br><span class="small">{escape(_MEANING[p.method])}</span>',
+            f'{p.method}<br><span class="small">{_SHORT[p.method]}</span>',
             f"{p.confidence} (fixed tier)",
             "<br>".join(f"{c} {CODE_NAMES[c]}" for c in g.codes),
             str(g.rows),

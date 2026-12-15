@@ -1,0 +1,119 @@
+slot,field,raw,proposed,method,confidence,codes,rows,sessions
+utm_campaign,value,(absent),,NONE,0,T01,14,2176
+utm_source,value,podcast,,UNMAPPED,0,T08,8,1574
+utm_source,value,(absent),,NONE,0,T01,8,1462
+utm_medium,value,(absent),,NONE,0,T01,8,1449
+utm_source,value,NEWSLETTER,newsletter,NORMALISE,100,T04,4,1180
+utm_medium,value,Organic-Social,organic-social,NORMALISE,100,T04,4,1175
+utm_medium,value,paid.social,paid-social,NORMALISE,100,T06,3,1028
+key:utm_meduim,key,utm_meduim,utm_medium,EDIT,80,T03,5,998
+utm_medium,value,social-paid,paid-social,ALIAS,95,T09,3,883
+utm_medium,value,PAID-SOCIAL,paid-social,NORMALISE,100,T04,3,758
+utm_source,value,yt,youtube,ALIAS,95,T09,4,724
+utm_source,value, google,google,NORMALISE,100,T05,2,687
+utm_source,value,quora,,UNMAPPED,0,T08,2,646
+utm_source,value,adwords,google,ALIAS,95,T09,3,640
+utm_medium,value,Paid-Social,paid-social,NORMALISE,100,T04,3,624
+utm_medium,value,paidsocial,paid-social,ALIAS,95,T09,3,607
+key:utm_campain,key,utm_campain,utm_campaign,EDIT,80,T03,4,605
+key:utm_soruce,key,utm_soruce,utm_source,EDIT,80,T03,3,595
+pair,pair,linkedin/video,,NONE,0,T10,2,467
+utm_medium,value,organic/social,organic-social,NORMALISE,100,T06,2,447
+utm_campaign,value,202611 emea_beacon_awareness,202611_emea_beacon_awareness,NORMALISE,100,T05,2,422
+utm_medium,value,paid social,paid-social,NORMALISE,100,T05,3,402
+utm_source,value,instagarm,instagram,EDIT,80,T08,1,399
+utm_source,value,Linkedin,linkedin,NORMALISE,100,T04,1,390
+utm_campaign,value,202613_latam_beacon_retarget,,UNMAPPED,0,T11,1,387
+utm_source,value,newsletter,newsletter,EXACT,100,T02,2,386
+utm_medium,value,vidoe,video,EDIT,80,T08,1,382
+utm_campaign,value,202611_Emea_Beacon_Awareness,202611_emea_beacon_awareness,NORMALISE,100,T04,1,381
+pair,pair,facebook/referral,,NONE,0,T10,1,380
+utm_campaign,value,202611.na.atlas.nurture,202611_na_atlas_nurture,NORMALISE,100,T06,1,379
+utm_campaign,value,202613_anz_atlas_nurture,,UNMAPPED,0,T11,1,375
+utm_medium,value,organic social,organic-social,NORMALISE,100,T05,1,373
+utm_medium,value,vdeo,video,EDIT,80,T08,1,370
+utm_campaign,value,202610_emea_harbor_awareness ,202610_emea_harbor_awareness,NORMALISE,100,T05,1,368
+utm_source,value,istagram,instagram,EDIT,80,T08,1,354
+utm_campaign,value,202612_Latam_Beacon_Launch,202612_latam_beacon_launch,NORMALISE,100,T04,1,353
+utm_medium,value,CPC,cpc,NORMALISE,100,T04,1,352
+utm_source,value,newqletter,newsletter,EDIT,80,T08,1,349
+utm_source,value,newsetter,newsletter,EDIT,80,T08,1,349
+utm_campaign,value,202610.emea.harbor.awareness,202610_emea_harbor_awareness,NORMALISE,100,T06,1,349
+utm_medium,value,paid-social ,paid-social,NORMALISE,100,T05,1,346
+utm_source,value,binstagram,instagram,EDIT,80,T08,1,344
+utm_campaign,value,202612.emea.harbor.retarget,202612_emea_harbor_retarget,NORMALISE,100,T06,1,344
+utm_campaign,value,202611-na-atlas-nurture,202611_na_atlas_nurture,NORMALISE,100,T06,1,336
+utm_medium,value,EMAIL,email,NORMALISE,100,T04,1,335
+utm_campaign,value,202609.anz.atlas.awareness,202609_anz_atlas_awareness,NORMALISE,100,T06,2,329
+utm_source,value,YOUTUBE,youtube,NORMALISE,100,T04,2,327
+pair,pair,bing/referral,,NONE,0,T10,1,321
+utm_source,value,linkedinl,linkedin,EDIT,80,T08,1,316
+pair,pair,google/paid-social,,NONE,0,T10,1,316
+utm_campaign,value,202611/emea/beacon/awareness,202611_emea_beacon_awareness,NORMALISE,100,T06,1,315
+utm_source,value,Instagram,instagram,NORMALISE,100,T04,1,308
+utm_source,value,ig,instagram,ALIAS,95,T09,1,308
+utm_medium,value,e-mail,email,ALIAS,95,T09,1,306
+utm_medium,value,organic_social,organic-social,NORMALISE,100,T06,1,300
+utm_campaign,value,202610_latam_beacon leadgen,202610_latam_beacon_leadgen,NORMALISE,100,T05,1,277
+utm_campaign,value,202611_NA_ATLAS_NURTURE,202611_na_atlas_nurture,NORMALISE,100,T04,1,275
+utm_source,value,bnstagram,instagram,EDIT,80,T08,1,269
+utm_medium,value,cpdc,cpc,EDIT,80,T08,1,265
+utm_source,value,fb,facebook,ALIAS,95,T09,1,264
+utm_campaign,value,202612/latam/beacon/retarget,202612_latam_beacon_retarget,NORMALISE,100,T06,1,261
+utm_campaign,value,202613_na_beacon_launch,,UNMAPPED,0,T11,1,255
+utm_source,value,Reddit,reddit,NORMALISE,100,T04,1,254
+utm_source,value,youtube ,youtube,NORMALISE,100,T05,1,249
+utm_source,value,gogole,google,EDIT,80,T08,1,243
+utm_source,value, instagram,instagram,NORMALISE,100,T05,1,240
+utm_medium,value, cpc,cpc,NORMALISE,100,T05,1,238
+utm_campaign,value,202611_Anz_Atlas_Retarget,202611_anz_atlas_retarget,NORMALISE,100,T04,1,236
+pair,pair,newsletter/referral,,NONE,0,T10,1,236
+utm_source,value,instagram,instagram,EXACT,100,T02,1,232
+utm_medium,value,organic-social ,organic-social,NORMALISE,100,T05,1,226
+utm_medium,value,organic.social,organic-social,NORMALISE,100,T06,2,224
+utm_campaign,value,202612_EMEA_HARBOR_RETARGET,202612_emea_harbor_retarget,NORMALISE,100,T04,1,219
+utm_source,value,googe,google,EDIT,80,T08,1,218
+utm_source,value,tiktok,,UNMAPPED,0,T08,2,217
+utm_source,value,bing,bing,EXACT,100,T02,1,215
+utm_medium,value,organic-sociarl,organic-social,EDIT,80,T08,1,214
+utm_campaign,value,202610-latam-beacon-leadgen,202610_latam_beacon_leadgen,NORMALISE,100,T06,1,208
+utm_source,value,Facebook,facebook,NORMALISE,100,T04,1,206
+utm_campaign,value,202612_latam_beacon_aunch,202612_latam_beacon_launch,EDIT,80,T11,1,205
+pair,pair,youtube/referral,,NONE,0,T10,1,199
+utm_source,value,fcaebook,facebook,EDIT,80,T08,1,198
+utm_campaign,value,202611/latam/beacon/awareness,202611_latam_beacon_awareness,NORMALISE,100,T06,1,197
+utm_campaign,value,202612_latam_beacn_retarget,202612_latam_beacon_retarget,EDIT,80,T11,1,196
+utm_medium,value, video,video,NORMALISE,100,T05,1,194
+utm_campaign,value,202612_ltaam_beacon_retarget,202612_latam_beacon_retarget,EDIT,80,T11,1,193
+utm_source,value,fzacebook,facebook,EDIT,80,T08,1,191
+utm_campaign,value,202613_apac_harbor_launch,,UNMAPPED,0,T11,1,188
+utm_campaign,value,202610.latam.beacon.leadgen,202610_latam_beacon_leadgen,NORMALISE,100,T06,2,172
+utm_medium,value,organic-socihl,organic-social,EDIT,80,T08,1,170
+pair,pair,bing/email,,NONE,0,T10,1,163
+utm_medium,value,Cpc,cpc,NORMALISE,100,T04,2,154
+utm_campaign,value,202609_Apac_Harbor_Nurture,202609_apac_harbor_nurture,NORMALISE,100,T04,1,148
+utm_medium,value, paid-social,paid-social,NORMALISE,100,T05,1,147
+utm_campaign,value,202612_Apac_Harbor_Launch,202612_apac_harbor_launch,NORMALISE,100,T04,1,147
+utm_campaign,value,202612_emea_harnbor_retarget,202612_emea_harbor_retarget,EDIT,80,T11,1,144
+utm_campaign,value,202612.latam.beacon.retarget,202612_latam_beacon_retarget,NORMALISE,100,T06,1,139
+utm_campaign,value,202612_APAC_ATLAS_LAUNCH,202612_apac_atlas_launch,NORMALISE,100,T04,1,138
+utm_medium,value,cpo,cpc,EDIT,80,T08,1,127
+pair,pair,bing/video,,NONE,0,T10,1,120
+utm_medium,value,ORGANIC-SOCIAL,organic-social,NORMALISE,100,T04,1,112
+utm_campaign,value,202609_NA_ATLAS_AWARENESS,202609_na_atlas_awareness,NORMALISE,100,T04,1,107
+utm_source,value,google,google,EXACT,100,T02,1,81
+utm_campaign,value,201911_na_atlas_leadgen,,UNMAPPED,0,T11,2,67
+utm_source,value,ping,bing,EDIT,80,T08,1,66
+utm_source,value,youtbue,youtube,EDIT,80,T08,1,66
+pair,pair,google/referral,,NONE,0,T10,1,58
+utm_campaign,value,202609/na/atlas/awareness,202609_na_atlas_awareness,NORMALISE,100,T06,1,43
+utm_campaign,value,202611_na_atlass_leadgen,202611_na_atlas_leadgen,EDIT,80,T11,1,32
+utm_campaign,value,202612/apac/harbor/launch,202612_apac_harbor_launch,NORMALISE,100,T06,1,32
+pair,pair,youtube/display,,NONE,0,T10,1,28
+utm_source,value,youtube,youtube,EXACT,100,T02,1,25
+pair,pair,instagram/cpc,,NONE,0,T10,1,25
+utm_medium,value,cpc ,cpc,NORMALISE,100,T05,1,19
+utm_medium,value,ppc,cpc,ALIAS,95,T09,2,19
+utm_campaign,value,202610-anz-atlas-nurture,202610_anz_atlas_nurture,NORMALISE,100,T06,1,17
+utm_campaign,value,202610_ANZ_ATLAS_NURTURE,202610_anz_atlas_nurture,NORMALISE,100,T04,1,16
+utm_medium,value,DISPLAY,display,NORMALISE,100,T04,1,7
