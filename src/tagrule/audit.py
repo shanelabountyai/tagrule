@@ -69,6 +69,10 @@ class AuditResult:
         return format_share(self.affected_sessions, self.tagged_sessions)
 
 
+# D-071: a cap keeps every count and sum far below Python's 4300-digit int/str conversion limit.
+MAX_SESSIONS_DIGITS = 18
+
+
 def load_export(path: Path) -> list[ExportRow]:
     """PRD 3.4 contract; a break stops the run with the line and row id (D-043)."""
     rows: list[ExportRow] = []
@@ -82,6 +86,8 @@ def load_export(path: Path) -> list[ExportRow]:
         seen.add(row_id)
         if not _DIGITS.fullmatch(sessions):
             raise InputError(f"{where}: sessions must be a non-negative integer, got {sessions!r}")
+        if len(sessions) > MAX_SESSIONS_DIGITS:
+            raise InputError(f"{where}: sessions must have at most {MAX_SESSIONS_DIGITS} digits")
         rows.append(ExportRow(row_id, date, url, int(sessions)))
     return rows
 
