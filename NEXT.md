@@ -1,5 +1,17 @@
 # NEXT
 
+## 2026-12-15: independent pre-merge review of PR #4 and fixes (unattended run, branch `phase-2`)
+
+**Checked.** Four fresh agents reviewed `24fa950..1ffbc71` with no view of each other's reasoning: (1) PRD-only recomputation of E-57–E-63 plus 7 section-7 edge cases; (2) correctness and edge cases; (3) robustness and output paths; (4) Phase 1 integrity, 51 code mutations, honesty. Worked examples: 7 of 7 match (PRD, golden and tool); edge cases 7 of 7. Phase 1 golden files, `tests/test_golden.py` and the rules file are unchanged; no test deleted, skipped or weakened. Every number quoted in the Phase 2 entry below re-ran as printed.
+
+**Fixed** (failing tests first, `tests/test_review_2026_12_15.py`): MUST-FIX formula injection in `fixes.csv`/`links.csv` (D-070); `sessions` over 4300 digits crashed `audit` (D-071); `build`/`audit` could overwrite their own input or rules file (D-072); malformed manifest or golden case gave a traceback and exit 1 (D-073). SHOULD-FIX: empty or partial manifest passed (D-073); non-atomic writes and generator tracebacks (D-074); 10 coverage tests for mutations that survived (fixes.csv tie-break, codes union, cluster validity and first occurrence, T02 table, recall per defect and per brief, clean count, too many fields). D-075 corrects D-040/D-049 wording. D-070 starts after `phase-3`'s D-053–D-069 so numbers stay unique.
+
+**Left open.** D-076: `base_url` validation (control characters), `(absent)` ambiguity, terminal echo of `brief_id`, `audit --out ''`, cwd-relative defaults. PR #5 (`phase-3`) will conflict in `src/tagrule/cli.py` (`audit` command) and `docs/tagrule/DECISIONS.md`/`NEXT.md` when it is updated onto this branch; its `report.html` write should get the D-072 same-file check and the D-074 atomic write.
+
+**Gate (local, phase-2 after fixes).** `uv sync --locked` 0 · `uv run ruff check .` 0 "All checks passed!" · `uv run ruff format --check .` 0 "40 files already formatted" · `uv run mypy` 0 "Success: no issues found in 30 source files" · `uv run pytest` 0 "307 passed" · `uv run tagrule eval` 0 "63 cases / 63 match / 0 differ" · `uv run python tools/build_export.py --seed 20261212 --check` 0 "2 of 2 files byte-identical (seed 20261212)". CI: see the PR.
+
+**You:** merge in order #2, #3, #4, then bring #5 up to date with `phase-2` (resolve `cli.py` audit block and the DECISIONS/NEXT tops) before reviewing it. Decide D-076's `base_url` rule.
+
 ## 2026-12-15: Phase 2, link builder, export, audit, eval (unattended run, branch `phase-2`)
 
 **Built.** Cut from `fix/review-2026-12-12` at `24fa950` (PRs #2 and #3 still open, D-037). `tagrule build` (PRD 7: checks shared with `check_url`, `--fix` ≥ 95 only, B01, URL assembly, `links.csv`); `fixtures/briefs.csv` (24 hand-written briefs, D-040) and `tools/build_export.py --seed 20261212` (PRD 8, D-041) writing `fixtures/export.csv` (360 rows) and `fixtures/answer_key.csv`; `tagrule audit` (export contract, headline share, per-code table, `fixes.csv`, variant clusters); `tagrule eval` (manifest check, 63 golden cases, recall per defect type). `fixtures/golden/phase2.yaml` (E-57–E-63) and `MANIFEST.json` were committed before any Phase 2 code (D-039). CI gains `tagrule eval` and the fixtures `--check` step. No new dependency (D-048).
