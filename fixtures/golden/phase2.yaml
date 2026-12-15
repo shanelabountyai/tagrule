@@ -1,0 +1,41 @@
+# Golden worked examples E-57..E-63, typed by hand from docs/tagrule/PRD.md section 12.6 (Phase 2, D-039).
+# NEVER edit an expected value to make a test pass (CLAUDE.md). If code disagrees, show both derivations.
+# Hashes of this file and examples.yaml are in MANIFEST.json; `tagrule eval` refuses to run on a mismatch.
+
+clusters:
+  # Raw values are decoded (the fourth starts with a space). Members are listed by code point.
+  - id: E-57
+    slot: utm_campaign
+    raws: ["202611_na_atlas_leadgen", "202611_NA_atlas_leadgen", "202611-na-atlas-leadgen", " 202611_na_atlas_leadgen"]
+    clusters:
+      - slot: utm_campaign
+        value: "202611_na_atlas_leadgen"
+        members: [" 202611_na_atlas_leadgen", "202611-na-atlas-leadgen", "202611_NA_atlas_leadgen", "202611_na_atlas_leadgen"]
+        non_canonical: 3
+
+build:
+  - id: E-58
+    brief: {base_url: "https://shop.example.com/atlas", source: google, medium: cpc, date: "202611", region: na, product: atlas, objective: leadgen, content: "", term: ""}
+    runs:
+      - {fix: false, status: OK, url: "https://shop.example.com/atlas?utm_source=google&utm_medium=cpc&utm_campaign=202611_na_atlas_leadgen", codes: []}
+  - id: E-59
+    brief: {base_url: "https://shop.example.com/p?ref=home", source: google, medium: cpc, date: "202611", region: na, product: atlas, objective: leadgen, content: hero-banner, term: ""}
+    runs:
+      - {fix: false, status: OK, url: "https://shop.example.com/p?ref=home&utm_source=google&utm_medium=cpc&utm_campaign=202611_na_atlas_leadgen&utm_content=hero-banner", codes: []}
+  - id: E-60
+    brief: {base_url: "https://shop.example.com/p#pricing", source: google, medium: cpc, date: "202611", region: na, product: atlas, objective: leadgen, content: "", term: ""}
+    runs:
+      - {fix: false, status: OK, url: "https://shop.example.com/p?utm_source=google&utm_medium=cpc&utm_campaign=202611_na_atlas_leadgen#pricing", codes: []}
+  - id: E-61
+    brief: {base_url: "https://shop.example.com/atlas", source: Facebook, medium: paid-social, date: "202611", region: na, product: atlas, objective: leadgen, content: "", term: ""}
+    runs:
+      - {fix: false, status: REFUSED, url: "", codes: [T04]}
+      - {fix: true, status: OK, url: "https://shop.example.com/atlas?utm_source=facebook&utm_medium=paid-social&utm_campaign=202611_na_atlas_leadgen", codes: []}
+  - id: E-62
+    brief: {base_url: "https://shop.example.com/atlas", source: gogle, medium: paid-social, date: "202611", region: na, product: atlas, objective: leadgen, content: "", term: ""}
+    runs:
+      - {fix: true, status: REFUSED, url: "", codes: [T08]}
+  - id: E-63
+    brief: {base_url: "https://shop.example.com/atlas", source: newsletter, medium: cpc, date: "202611", region: na, product: atlas, objective: leadgen, content: "", term: ""}
+    runs:
+      - {fix: true, status: REFUSED, url: "", codes: [T10]}

@@ -1,0 +1,7 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "examples.yaml": "efc443e379f9b331b441aa03799d314af3ce69e4f13161798cab3760634f8e91",
+    "phase2.yaml": "814b9d55cc48fb3efc8c11920a5e580f67f461271c6b9924f9b5dc8abf466219"
+  }
+}
