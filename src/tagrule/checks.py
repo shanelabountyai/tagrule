@@ -133,6 +133,11 @@ def check_url(url: str, rules: Rules) -> Untagged | list[Finding]:
     params = parse_query(url)
     if not is_tagged(params):
         return Untagged()
+    return check_params(params, rules)
+
+
+def check_params(params: list[QueryParam], rules: Rules) -> list[Finding]:
+    """T01-T11 on already-decoded params (used by check_url and by the link builder, PRD 7)."""
     findings: list[Finding] = []
     resolved: dict[str, str | None] = {}
     for name in rules.known_params:

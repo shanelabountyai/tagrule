@@ -5,12 +5,21 @@ from pathlib import Path
 import typer
 
 from tagrule import __version__
+from tagrule.build import build_link, load_briefs, write_links
 from tagrule.checks import CODE_NAMES, Untagged, check_url
+from tagrule.csvio import InputError
 from tagrule.rules import DEFAULT_RULES_PATH, RulesError, load_rules, rules_hash
 
 app = typer.Typer(add_completion=False, no_args_is_help=True, help="UTM and campaign-taxonomy governor.")
 
 RulesOption = typer.Option(DEFAULT_RULES_PATH, "--rules", help="Path to the taxonomy YAML.")
+LinksOutOption = typer.Option(..., "--out", help="Where to write links.csv.")
+FixOption = typer.Option(False, "--fix", help="Apply NORMALISE and ALIAS proposals (confidence >= 95) only.")
+
+
+def _fail(message: object) -> typer.Exit:
+    typer.echo(f"error: {message}", err=True)
+    return typer.Exit(2)
 
 
 @app.callback()
@@ -66,3 +75,26 @@ def check_url_command(url: str, rules: Path = RulesOption) -> None:
         typer.echo(line)
     typer.echo("[METHOD N]: N is the confidence, a fixed tier by method, not measured precision")
     raise typer.Exit(1)
+
+
+@app.command("build")
+def build_command(
+    briefs: Path,
+    out: Path = LinksOutOption,
+    fix: bool = FixOption,
+    rules: Path = RulesOption,
+) -> None:
+    """Build tagged links from a brief file (PRD 7). Exit 0 all OK, 1 any REFUSED, 2 bad input."""
+    try:
+        loaded = load_rules(rules)
+        rows = load_briefs(briefs)
+    except (RulesError, InputError) as exc:
+        raise _fail(exc) from None
+    results = [build_link(b, loaded, fix=fix) for b in rows]
+    write_links(out, results)
+    refused = [r for r in results if r.status == "REFUSED"]
+    for r in refused:
+        typer.echo(f"REFUSED {r.brief_id}: {';'.join(r.codes)}")
+    typer.echo(f"{len(results)} briefs: {len(results) - len(refused)} OK, {len(refused)} REFUSED -> {out}")
+    if refused:
+        raise typer.Exit(1)
