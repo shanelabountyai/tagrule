@@ -51,8 +51,10 @@ def test_suggest_fake_leaves_fixes_csv_unchanged(tmp_path: Path) -> None:
     assert plain.exit_code == fake.exit_code == 0
     assert (tmp_path / "plain" / "fixes.csv").read_bytes() == (tmp_path / "fake" / "fixes.csv").read_bytes()
     page = (tmp_path / "fake" / "report.html").read_text(encoding="utf-8")
-    assert "Fake model suggestion, not a real model</th>" in page
-    assert "fake suggestions: 8 groups (fake model, not a real model)" in fake.stdout
+    assert "fake model suggestion, not a real model</th>" in page
+    assert (
+        "fake suggestions: 8 groups, 4 in the report's top 50 (fake model, not a real model)" in fake.stdout
+    )
     assert "fake suggestions" not in plain.stdout
 
 
@@ -119,3 +121,25 @@ def test_explicit_missing_rules_has_no_hint(tmp_path: Path) -> None:
     assert result.exit_code == 2
     assert result.stderr.startswith("error:")
     assert "repository root" not in result.stderr
+
+
+def test_report_write_failure_names_the_report_path(tmp_path: Path) -> None:
+    # report.html is a directory: exit 2 and the message names report.html, not the output directory.
+    out = tmp_path / "out"
+    (out / "report.html").mkdir(parents=True)
+    result = run_audit(out)
+    assert result.exit_code == 2
+    assert result.stderr.startswith(f"error: {out / 'report.html'}: cannot write")
+
+
+def test_cli_audit_with_fake_opens_no_socket(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # TR-13 through the CLI itself (the environment is covered at library level above).
+    def no_socket(*args: object, **kwargs: object) -> None:
+        raise AssertionError("socket opened")
+
+    monkeypatch.setattr(socket, "socket", no_socket)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sentinel-not-a-key")
+    result = run_audit(tmp_path / "out", "--suggest", "fake")
+    assert result.exit_code == 0
+    page = (tmp_path / "out" / "report.html").read_text(encoding="utf-8")
+    assert "sentinel-not-a-key" not in page and "sentinel-not-a-key" not in result.output

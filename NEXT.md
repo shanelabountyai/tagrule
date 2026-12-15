@@ -1,5 +1,28 @@
 # NEXT
 
+## 2026-12-15: Phase 3, static report, `--suggest fake`, CLI polish, demo (unattended run, branch `phase-3`)
+
+**Built.** Cut from `phase-2` at `1ffbc71` (D-053; PR #4 still open). `src/tagrule/report.py`: `report.html` with PRD 9 sections 1–7, stdlib only, escaped raw values with whitespace drawn, top 50 fix lines, no scripts or links (D-055–D-060). `src/tagrule/suggest.py`: `SuggestionModel` protocol, one implementation `FakeModel` (a fixed template), a labelled column for AMBIGUOUS/UNMAPPED lines only (D-061). CLI: `audit` writes `report.html` beside `fixes.csv` and takes `--suggest fake` (anything else exits 2); a missing default rules file says to run from the repository root (D-062). `docs/demo/report.html` and `docs/demo/fixes.csv` regenerate byte for byte (D-063). `tools/demo.sh` (8 stops, `uv run --locked --offline`), `docs/DEMO.md` with a "Verified by" line per stop, `fixtures/demo_briefs.csv` (E-58, E-61–E-63), CI step `bash tools/demo.sh` (D-064, D-067). README rewritten as the finished tool (D-066). No new dependency (D-065).
+
+**Exit criteria (PHASE-3-PLAN).**
+1. `report.html` with every PRD 9 section, no network references, byte-identical across runs, output directories and path spellings (TR-12): `tests/test_report.py`, `tests/test_cli_report.py`. Met.
+2. `--suggest fake`: fake model only, labelled, AMBIGUOUS/UNMAPPED only, `fixes.csv` byte-identical with and without it, no environment read or socket (TR-13): `tests/test_suggest.py`, `tests/test_cli_report.py`. Met.
+3. `docs/demo/` regenerates byte for byte: `test_committed_example_report_regenerates_byte_for_byte`. Met.
+4. Demo offline from a clean clone: `git clone` of the branch into a temp directory, `uv sync --locked` (exit 0), then `unshare -n bash -c '…; bash tools/demo.sh'`: a network probe in the same namespace failed (curl exit 6) and the demo exited 0, with both `cmp` checks against `docs/demo/` passing and the clone's tree left clean. `tests/test_demo.py` runs every DEMO.md stop and checks every quoted line and exit code. Met.
+5. README with At a glance, quickstart, limits; scope-honesty block unchanged. Met.
+6. Gate green locally (below). CI: see the PR.
+7. A fresh reviewer: 1 MUST-FIX, 4 SHOULD-FIX, 5 NIT; all fixed or recorded (D-068, D-069).
+
+**Decided.** D-053–D-069 (run defaults; Shane can change any). PRD Q1–Q14 unchanged.
+
+**Left open.** Phase 2 nits (D-062): unvalidated `base_url`, a base ending in `&` with no `?`, eval accepting a shrunken manifest, CSV line numbers for multi-line records. Spreadsheet formula injection in `fixes.csv`. If `report.html` cannot be written, `fixes.csv` may already be on disk (exit 2). No accessibility scanner run and no test renders the report in a browser; it was looked at once with headless Chromium at 1280 and 390 px (D-068). persona-lab still unreadable (D-054).
+
+**Gate (local).** Base `1ffbc71`: sync 0 · ruff 0 "All checks passed!" · format 0 "39 files already formatted" · mypy 0 "29 source files" · pytest 0 "248 passed" · eval 0 "63 cases / 63 match / 0 differ" · fixtures `--check` 0 "2 of 2 files byte-identical". Head: see the PR body "Gate results" (same commands plus `bash tools/demo.sh`).
+
+**Not verified.** Anything about real exports; the report in a screen reader or any browser other than headless Chromium; persona-lab's formats.
+
+**You:** review PR #2, then #3, then #4, then the Phase 3 PR, in that order. Open `docs/demo/report.html` in your browser and read it once as a hiring manager would. Answer any PRD Q1–Q14 you disagree with in a local session. The 7:30 PM CT run of this task will find the open phase-3 PR and stop; that is expected.
+
 ## 2026-12-15: Phase 2, link builder, export, audit, eval (unattended run, branch `phase-2`)
 
 **Built.** Cut from `fix/review-2026-12-12` at `24fa950` (PRs #2 and #3 still open, D-037). `tagrule build` (PRD 7: checks shared with `check_url`, `--fix` ≥ 95 only, B01, URL assembly, `links.csv`); `fixtures/briefs.csv` (24 hand-written briefs, D-040) and `tools/build_export.py --seed 20261212` (PRD 8, D-041) writing `fixtures/export.csv` (360 rows) and `fixtures/answer_key.csv`; `tagrule audit` (export contract, headline share, per-code table, `fixes.csv`, variant clusters); `tagrule eval` (manifest check, 63 golden cases, recall per defect type). `fixtures/golden/phase2.yaml` (E-57–E-63) and `MANIFEST.json` were committed before any Phase 2 code (D-039). CI gains `tagrule eval` and the fixtures `--check` step. No new dependency (D-048).

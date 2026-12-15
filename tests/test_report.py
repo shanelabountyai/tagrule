@@ -167,7 +167,8 @@ def test_not_verified_is_prd_15_verbatim(rules: Rules) -> None:
     s = section(render_report(six_rows(rules), INPUTS), 7)
     for bullet in NOT_VERIFIED:
         assert bullet.replace("`", "") in s
-    assert "Synthetic data" in s
+    assert "fixtures in the tagrule repository are synthetic" in s
+    assert "describes only the export named in section 1" in s
 
 
 def test_no_network_references_and_raw_values_are_escaped(rules: Rules) -> None:
@@ -225,6 +226,11 @@ def test_report_module_reads_no_clock_environment_or_network() -> None:
         "datetime",
         "import time",
         "import random",
+        "from os",
+        "from time",
+        "from random",
+        "from socket",
+        "from datetime",
         "os.environ",
         "getenv",
     ):
@@ -260,3 +266,10 @@ def test_committed_example_headline(rules: Rules) -> None:
     assert "38969 of 69879 sessions (55.76%)" in s
     assert "186 of 336 tagged rows" in s
     assert "5535 sessions in 24 rows" in s
+
+
+def test_whitespace_in_a_key_slot_is_drawn(rules: Rules) -> None:
+    # D-057 applies to the slot column too: a key with a space inside shows ␠.
+    result = audit(rows((f"{U}utm_source=google&utm_medium=cpc&utm_campaign={CAMP}&utm_%20x=1", 3)), rules)
+    s = section(render_report(result, INPUTS), 4)
+    assert "key:utm_␠x" in s

@@ -27,7 +27,7 @@ h2{break-after:avoid}tr{break-inside:avoid}}
 <body>
 <main>
 <h1>tagrule audit report</h1>
-<p class="notice">Synthetic data: the repository&#x27;s fixtures describe an invented company and defects injected at chosen counts (PRD section 8). Nothing here is a finding about a real account. No model call, no network, not deployed.</p>
+<p class="notice">The fixtures in the tagrule repository are synthetic: an invented company and defects injected at chosen counts (PRD section 8). This report describes only the export named in section 1. tagrule made no model call and no network request; it is not deployed.</p>
 <section aria-labelledby="s1">
 <h2 id="s1">1. Run inputs</h2>
 <div class="wrap" role="region" aria-label="What this run read" tabindex="0">
@@ -84,7 +84,7 @@ h2{break-after:avoid}tr{break-inside:avoid}}
 <div class="wrap" role="region" aria-label="Proposed fixes, one line per slot, field and raw value" tabindex="0">
 <table>
 <caption>Proposed fixes, one line per slot, field and raw value</caption>
-<thead><tr><th scope="col" class=n>#</th><th scope="col">Slot</th><th scope="col">Field</th><th scope="col">Raw value</th><th scope="col">Proposed</th><th scope="col">Method</th><th scope="col" class=n>Confidence</th><th scope="col">Codes</th><th scope="col" class=n>Rows</th><th scope="col" class=n>Sessions</th><th scope="col">Fake model suggestion, not a real model</th></tr></thead>
+<thead><tr><th scope="col" class=n>#</th><th scope="col">Slot</th><th scope="col">Field</th><th scope="col">Raw value</th><th scope="col">Proposed</th><th scope="col">Method</th><th scope="col" class=n>Confidence</th><th scope="col">Codes</th><th scope="col" class=n>Rows</th><th scope="col" class=n>Sessions</th><th scope="col">fake model suggestion, not a real model</th></tr></thead>
 <tbody>
 <tr><td class=n>1</td><td>utm_campaign</td><td>value</td><td><code>(absent)</code></td><td>(none)</td><td>NONE<br><span class="small">nothing to propose</span></td><td class=n>0 (fixed tier)</td><td>T01 MISSING</td><td class=n>14</td><td class=n>2176</td><td></td></tr>
 <tr><td class=n>2</td><td>utm_source</td><td>value</td><td><code>podcast</code></td><td>(none)</td><td>UNMAPPED<br><span class="small">not in your taxonomy</span></td><td class=n>0 (fixed tier)</td><td>T08 UNKNOWN_VALUE</td><td class=n>8</td><td class=n>1574</td><td>fake model suggestion, not a real model: &#x27;podcast&#x27; is not in your taxonomy. If it is a real source, add it to sources.vocab and pairs; if it is a misspelling, add it to sources.aliases.</td></tr>
@@ -212,7 +212,7 @@ h2{break-after:avoid}tr{break-inside:avoid}}
 <li>Which value an analytics tool keeps when a UTM param is repeated (T02) is not verified; tagrule uses the first value as its own rule.</li>
 <li>The persona-lab PRD and NEXT.md formats were not readable from this run (rate limits); this PRD&#x27;s layout follows persona-lab&#x27;s PR #1 body and CLAUDE.md (D-004).</li>
 </ul>
-<p class="notice">Synthetic data: the repository&#x27;s fixtures describe an invented company and defects injected at chosen counts (PRD section 8). Nothing here is a finding about a real account. No model call, no network, not deployed.</p>
+<p class="notice">The fixtures in the tagrule repository are synthetic: an invented company and defects injected at chosen counts (PRD section 8). This report describes only the export named in section 1. tagrule made no model call and no network request; it is not deployed.</p>
 </section>
 </main>
 </body>

@@ -104,8 +104,8 @@ def test_report_column_added_and_proposals_unchanged(rules: Rules) -> None:
     )
     plain = render_report(result, INPUTS).decode()
     fake = render_report(result, INPUTS, suggestions(result.groups, rules, FakeModel())).decode()
-    assert "Fake model suggestion, not a real model</th>" in fake
-    assert "Fake model suggestion" not in plain
+    assert "fake model suggestion, not a real model</th>" in fake
+    assert "fake model suggestion" not in plain
     assert "on: fake model, not a real model" in fake
 
     def fix_rows(page: str) -> list[str]:
@@ -139,3 +139,16 @@ def test_suggest_module_has_no_network_environment_or_sdk() -> None:
         "API_KEY",
     ):
         assert banned not in src
+
+
+def test_whitespace_in_a_quoted_raw_value_is_drawn(rules: Rules) -> None:
+    # D-057 inside the fake text: ' podcast' must not look like 'podcast'. Prose spaces stay spaces.
+    g = Group("utm_source", "value", " podcast", Proposal(None, "UNMAPPED", 0), ["T05", "T08"], 1, 1)
+    assert FakeModel().suggest(g, rules).startswith(f"{FAKE_LABEL}: '␠podcast' is not in your taxonomy.")
+
+
+def test_campaign_reasons_use_the_raw_value_not_the_marked_one(rules: Rules) -> None:
+    g = Group(
+        "utm_campaign", "value", " 202613_na_atlas_leadgen", Proposal(None, "UNMAPPED", 0), ["T11"], 1, 1
+    )
+    assert "(DATE)" in FakeModel().suggest(g, rules)

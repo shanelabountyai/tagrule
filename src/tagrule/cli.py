@@ -12,7 +12,7 @@ from tagrule.checks import CODE_NAMES, Untagged, check_url
 from tagrule.csvio import InputError
 from tagrule.evaluate import load_answer_key, recall
 from tagrule.golden import ManifestError, run_golden
-from tagrule.report import ReportInputs, render_report
+from tagrule.report import TOP_N, ReportInputs, render_report
 from tagrule.rules import DEFAULT_RULES_PATH, Rules, RulesError, load_rules, rules_hash
 from tagrule.suggest import MODELS, suggestions
 
@@ -155,11 +155,15 @@ def audit_command(
         fixes.write_bytes(fixes_csv(result.groups))
         report.write_bytes(render_report(result, inputs, fake))
     except OSError as exc:
-        raise _fail(f"{out}: cannot write ({exc.strerror})") from None
+        raise _fail(f"{exc.filename or out}: cannot write ({exc.strerror})") from None
     for line in summary_lines(result, str(export), rules_hash(loaded), str(fixes)):
         typer.echo(line)
     if fake is not None:
-        typer.echo(f"fake suggestions: {len(fake)} groups (fake model, not a real model)")
+        shown = sum((g.slot, g.field, g.raw) in fake for g in result.groups[:TOP_N])
+        typer.echo(
+            f"fake suggestions: {len(fake)} groups, {shown} in the report's top {TOP_N}"
+            " (fake model, not a real model)"
+        )
     typer.echo(f"report: {report}")
 
 

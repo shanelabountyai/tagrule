@@ -13,7 +13,7 @@ from typing import Protocol
 from tagrule.audit import Group
 from tagrule.campaign import pattern_reasons
 from tagrule.normalise import normalise
-from tagrule.report import GroupKey
+from tagrule.report import GroupKey, mark_whitespace
 from tagrule.rules import Rules
 
 FAKE_LABEL = "fake model suggestion, not a real model"
@@ -38,7 +38,7 @@ class FakeModel:
 
     @staticmethod
     def _body(g: Group, rules: Rules) -> str:
-        raw = "" if g.raw is None else g.raw
+        raw = "" if g.raw is None else mark_whitespace(g.raw)
         ambiguous = g.proposal.method == "AMBIGUOUS"
         if g.field == "key":
             if ambiguous:
@@ -57,7 +57,7 @@ class FakeModel:
                 f" if it is a misspelling, add it to {key}.aliases."
             )
         if g.slot == "utm_campaign":
-            reasons = ", ".join(pattern_reasons(normalise(raw, "campaign"), rules))
+            reasons = ", ".join(pattern_reasons(normalise(g.raw or "", "campaign"), rules))
             if ambiguous:
                 return (
                     "a campaign token is equally close to more than one vocabulary entry"

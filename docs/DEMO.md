@@ -94,14 +94,14 @@ Output includes:
 - `fixes: 118 lines -> out/demo/fixes.csv`
 - `variant clusters: 28`
 - `utm_medium organic-social: 8 raw values, 7 non-canonical`
-- `fake suggestions: 8 groups (fake model, not a real model)`
+- `fake suggestions: 8 groups, 4 in the report's top 50 (fake model, not a real model)`
 - `report: out/demo/report.html`
 
 Verified by: `tests/test_demo.py::test_stop[6]`; `tests/test_audit.py`; `tests/test_cli_report.py`.
 
 ### 7. The report
 
-Open `out/demo/report.html` in a browser. It has no scripts and no links, so opening it makes no request. Sections, in order: run inputs (file names, the export's SHA-256, the rules hash), the headline, findings by check code, the fix list (the top 50 of 118 lines, with the fake suggestion column), variant clusters, the method legend, and "Not verified". It is byte-identical to the committed example, `docs/demo/report.html`.
+Open `out/demo/report.html` in a browser. It has no scripts and no links, so opening it makes no request. Sections, in order: run inputs (file names, the export's SHA-256, the rules hash), the headline, findings by check code, the fix list (the top 50 of 118 lines, with the fake suggestion column; 4 of the 8 suggested lines are in that top 50, the other 4 are only counted in stop 6), variant clusters, the method legend, and "Not verified". It is byte-identical to the committed example, `docs/demo/report.html`.
 
 ```sh
 cmp out/demo/report.html docs/demo/report.html

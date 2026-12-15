@@ -21,11 +21,11 @@ A marketing-ops analyst with a terminal, who wants a fix list ranked by sessions
 | | |
 |---|---|
 | **Who it is for** | A marketing-ops analyst (runs it), a campaign manager (receives links), a hiring manager or prospect (reads it). |
-| **What was decided** | Rules are data in one YAML file. Eleven checks with exact definitions (PRD section 5). Proposals come from four fixed methods with fixed confidence tiers (100 / 95 / 80 / 60); ties are never broken. Shares are integer basis points over tagged sessions, floored. Every call is a row in `docs/tagrule/DECISIONS.md` (D-001–D-067). |
+| **What was decided** | Rules are data in one YAML file. Eleven checks with exact definitions (PRD section 5). Proposals come from four fixed methods with fixed confidence tiers (100 / 95 / 80 / 60); ties are never broken. Shares are integer basis points over tagged sessions, floored. Every call is a row in `docs/tagrule/DECISIONS.md` (D-001–D-069). |
 | **What was left out** | No live analytics or ad-platform connector, no writing fixes back anywhere, no hosting, no accounts, no real model: `--suggest fake` is a labelled fake for lines with no deterministic proposal (D-017, D-061). No learned or probabilistic matching (PRD section 14). |
 | **The complete journey** | Edit `rules/taxonomy.yaml` → `tagrule build briefs.csv --out links.csv` → `tagrule audit export.csv --out out/` → open `out/report.html`, hand `out/fixes.csv` to whoever owns the ad accounts → `tagrule eval`. `bash tools/demo.sh` runs all of it on the synthetic data. |
 | **Why someone comes back in week three** | New campaigns go live weekly and tagging drifts weekly. Re-running the audit on next week's export shows whether the share of affected sessions went down and which new raw values appeared; the rules file is the thing they keep editing. |
-| **Design** | One static HTML file with inline CSS, no scripts and no links, readable printed and at phone width. Summary first, then the per-code table, the fix list ranked by sessions, variant clusters, the method legend and "Not verified". The CSV is the working artefact; the HTML is the explainer. |
+| **Design** | One static HTML file with inline CSS, no scripts and no links, with a print stylesheet; wide tables scroll inside their own region so the page fits a phone (see Limits for what was checked). Summary first, then the per-code table, the fix list ranked by sessions, variant clusters, the method legend and "Not verified". The CSV is the working artefact; the HTML is the explainer. |
 
 ## Quickstart
 
@@ -74,7 +74,7 @@ File contracts (PRD section 3): briefs are `brief_id,base_url,source,medium,date
 - The taxonomy is an illustrative sample for an invented company. GA4 statements in the PRD come from reviewer domain knowledge, not from Google's documentation (PRD section 15).
 - One headline share and one untagged line; `utm_term` is checked as a token; no named check for unresolved ad-platform macros. Each is an open question for Shane (PRD Q11–Q14).
 - `fixes.csv` writes raw values as they are: a raw value starting with `=` is not escaped for spreadsheet tools.
-- No accessibility scanner was run on the report; it was built to the rules in D-060 and checked by eye at 1280 px and 390 px.
+- No accessibility scanner was run on the report, and no test renders it in a browser. It was built to the rules in D-060. During the Phase 3 run (2026-12-15) it was opened once in headless Chromium (Playwright from the run environment, not a repository dependency) at 1280 px and 390 px: no request other than the file itself, page width 390 px at 390 px, and the screenshots were looked at (D-068).
 - Not deployed; no hosting, accounts, environment variables or secrets.
 
 ## Docs

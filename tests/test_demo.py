@@ -58,7 +58,9 @@ def run(command: str, cwd: Path) -> str:
     args = shlex.split(command)
     if args[:3] == ["uv", "run", "tagrule"]:
         result = CliRunner().invoke(app, args[3:])
-        assert result.exit_code in (0, 1), f"{command}: exit {result.exit_code}\n{result.output}"
+        # Only the stops that show findings or refusals exit 1 (PRD 10); everything else must exit 0.
+        expected = 1 if args[3] == "check-url" or "fixtures/demo_briefs.csv" in args else 0
+        assert result.exit_code == expected, f"{command}: exit {result.exit_code}\n{result.output}"
         return str(result.output)
     if args[:3] == ["uv", "run", "python"]:
         done = subprocess.run(

@@ -68,9 +68,9 @@ NOT_VERIFIED: tuple[str, ...] = (
 )
 
 SYNTHETIC_NOTICE = (
-    "Synthetic data: the repository's fixtures describe an invented company and defects injected at "
-    "chosen counts (PRD section 8). Nothing here is a finding about a real account. "
-    "No model call, no network, not deployed."
+    "The fixtures in the tagrule repository are synthetic: an invented company and defects injected at"
+    " chosen counts (PRD section 8). This report describes only the export named in section 1."
+    " tagrule made no model call and no network request; it is not deployed."
 )
 
 _WHITESPACE = {" ": "␠", "\t": "␉", "\r": "␍", "\n": "␊"}  # D-057
@@ -105,6 +105,11 @@ class ReportInputs:
     rules_name: str
     rules_hash: str
     version: str
+
+
+def mark_whitespace(raw: str) -> str:
+    """Plain text with space, tab, CR and LF drawn as ␠ ␉ ␍ ␊ (D-057); no HTML escaping."""
+    return "".join(_WHITESPACE.get(c, c) for c in raw)
 
 
 def visible(raw: str | None) -> str:
@@ -203,13 +208,13 @@ def _fix_list(groups: list[Group], suggestions: Mapping[GroupKey, str] | None) -
         ("Sessions", True),
     ]
     if suggestions is not None:
-        head.append(("Fake model suggestion, not a real model", False))
+        head.append(("fake model suggestion, not a real model", False))
     body: list[list[str]] = []
     for i, g in enumerate(shown, start=1):
         p = g.proposal
         row = [
             str(i),
-            escape(g.slot),
+            visible(g.slot),
             g.field,
             _code(g.raw),
             "(none)" if p.value is None else _code(p.value),
@@ -220,7 +225,8 @@ def _fix_list(groups: list[Group], suggestions: Mapping[GroupKey, str] | None) -
             str(g.sessions),
         ]
         if suggestions is not None:
-            row.append(escape(suggestions.get((g.slot, g.field, g.raw), "")))
+            text = suggestions.get((g.slot, g.field, g.raw))
+            row.append("" if text is None else escape(text))
         body.append(row)
     return "\n".join(
         [
