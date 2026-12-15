@@ -103,3 +103,12 @@ def test_demo_script_runs_the_same_commands() -> None:
             fragment = re.sub(r"out/demo(/[\w.]+)?", lambda m: f'"$OUT{m.group(1) or ""}"', command)
             fragment = fragment.removeprefix("uv run ")
             assert fragment in script, f"stop {stop.number}: {fragment!r} not in tools/demo.sh"
+
+
+def test_readme_numbers_are_demo_outputs() -> None:
+    # Every output line the README quotes is a line DEMO.md quotes, so test_stop checks it against a command.
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    quoted = {line for stop in STOPS for line in stop.quoted}
+    for line in ("affected: 38969 of 69879 sessions (55.76%)", "63 cases / 63 match / 0 differ"):
+        assert f"`{line}`" in readme
+        assert line in quoted

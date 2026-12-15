@@ -7,7 +7,7 @@ Branch `phase-3`, cut from `phase-2` at `1ffbc71` (D-053). Draft PR into `phase-
 | | |
 |---|---|
 | **Who it is for** | Same as the PRD: a marketing-ops analyst with a terminal, and the hiring managers and prospects reading the build log. |
-| **What is decided** | D-053–D-066 below. PRD Q1–Q14 keep their defaults. No earlier golden case, check or pinned output changes. |
+| **What is decided** | D-053–D-067 below (D-067: CI runs `bash tools/demo.sh`). PRD Q1–Q14 keep their defaults. No earlier golden case, check or pinned output changes. |
 | **What is left out** | Any live model, network call or API key (the only suggestion model is the fake). Hosting the report. Interactive features: the report has no scripts. The Phase 2 review nits (D-062 says which stay open). |
 | **The journey after this phase** | `tagrule build fixtures/briefs.csv --out links.csv` → `tagrule audit fixtures/export.csv --out out/ --suggest fake` → open `out/report.html`, hand `out/fixes.csv` to whoever owns the ad accounts → `tagrule eval`. `bash tools/demo.sh` runs all of it. |
 | **Week three** | Re-run `audit` on next week's export: the headline line, per-code table and clusters in `report.html` show whether the share of affected sessions went down and which new raw values appeared. |
