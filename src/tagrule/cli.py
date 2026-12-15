@@ -5,6 +5,7 @@ from pathlib import Path
 import typer
 
 from tagrule import __version__
+from tagrule.audit import audit, fixes_csv, load_export, summary_lines
 from tagrule.build import build_link, load_briefs, write_links
 from tagrule.checks import CODE_NAMES, Untagged, check_url
 from tagrule.csvio import InputError
@@ -14,6 +15,7 @@ app = typer.Typer(add_completion=False, no_args_is_help=True, help="UTM and camp
 
 RulesOption = typer.Option(DEFAULT_RULES_PATH, "--rules", help="Path to the taxonomy YAML.")
 LinksOutOption = typer.Option(..., "--out", help="Where to write links.csv.")
+AuditOutOption = typer.Option(..., "--out", help="Directory for fixes.csv (created if missing).")
 FixOption = typer.Option(False, "--fix", help="Apply NORMALISE and ALIAS proposals (confidence >= 95) only.")
 
 
@@ -98,3 +100,19 @@ def build_command(
     typer.echo(f"{len(results)} briefs: {len(results) - len(refused)} OK, {len(refused)} REFUSED -> {out}")
     if refused:
         raise typer.Exit(1)
+
+
+@app.command("audit")
+def audit_command(export: Path, out: Path = AuditOutOption, rules: Path = RulesOption) -> None:
+    """Audit an export (PRD 3.4): write DIR/fixes.csv and print a summary. Exit 0, or 2 on bad input."""
+    try:
+        loaded = load_rules(rules)
+        rows = load_export(export)
+    except (RulesError, InputError) as exc:
+        raise _fail(exc) from None
+    result = audit(rows, loaded)
+    out.mkdir(parents=True, exist_ok=True)
+    fixes = out / "fixes.csv"
+    fixes.write_bytes(fixes_csv(result.groups))
+    for line in summary_lines(result, str(export), rules_hash(loaded), str(fixes)):
+        typer.echo(line)
