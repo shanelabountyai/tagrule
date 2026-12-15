@@ -48,6 +48,20 @@ def verify_manifest(golden_dir: Path) -> list[str]:
         files: dict[str, str] = manifest["files"]
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise ManifestError(f"{path}: cannot read the manifest ({exc})") from None
+    # D-073: the manifest must be {"files": {name: sha256}}, non-empty, and list every golden YAML file.
+    if (
+        not set(manifest) <= {"algorithm", "files"}
+        or manifest.get("algorithm", "sha256") != "sha256"
+        or not isinstance(files, dict)
+        or not files
+        or not all(isinstance(k, str) and isinstance(v, str) for k, v in files.items())
+    ):
+        raise ManifestError(
+            f'{path}: must be {{"algorithm": "sha256", "files": {{name: sha256, ...}}}}, not empty'
+        )
+    unlisted = sorted(p.name for p in golden_dir.glob("*.yaml") if p.name not in files)
+    if unlisted:
+        raise ManifestError(f"{golden_dir}: {', '.join(unlisted)} not listed in {MANIFEST}")
     for name in sorted(files):
         try:
             digest = hashlib.sha256((golden_dir / name).read_bytes()).hexdigest()
@@ -149,12 +163,27 @@ def run_golden(golden_dir: Path, rules: Rules) -> list[CaseResult]:
     """Run every case in every manifest file, sorted by case id. Call verify_manifest first."""
     results: list[CaseResult] = []
     for name in verify_manifest(golden_dir):
-        data: dict[str, list[Case]] = yaml.safe_load((golden_dir / name).read_text(encoding="utf-8"))
+        path = golden_dir / name
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, yaml.YAMLError) as exc:
+            raise ManifestError(f"{path}: cannot read ({exc})") from None
+        if not isinstance(data, dict):
+            raise ManifestError(f"{path}: must be a mapping of section -> list of cases")
         for section, cases in data.items():
             if section not in RUNNERS:
-                raise ManifestError(f"{golden_dir / name}: unknown section {section!r}")
-            for case in cases:
-                got, want = RUNNERS[section](case, rules)
+                raise ManifestError(f"{path}: unknown section {section!r}")
+            if not isinstance(cases, list):
+                raise ManifestError(f"{path}: section {section!r} must be a list of cases")
+            for n, case in enumerate(cases, 1):
+                # D-073: a malformed case is an input problem (exit 2), never a traceback.
+                try:
+                    case_id = str(case["id"])
+                    got, want = RUNNERS[section](case, rules)
+                except (KeyError, TypeError, AttributeError, ValueError) as exc:
+                    raise ManifestError(
+                        f"{path}: section {section!r} case {n}: malformed ({type(exc).__name__}: {exc})"
+                    ) from None
                 ok = got == want
-                results.append(CaseResult(case["id"], ok, "" if ok else f"got {got!r} expected {want!r}"))
+                results.append(CaseResult(case_id, ok, "" if ok else f"got {got!r} expected {want!r}"))
     return sorted(results, key=lambda r: r.case_id)
