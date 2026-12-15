@@ -9,7 +9,7 @@ A row in `DECISIONS.md` outranks this document. Section 12 (worked examples) is 
 | | |
 |---|---|
 | **Who it is for** | Marketing-ops hiring managers reading Shane's build log, and Lab Intelligence prospects whose analytics show `Facebook`, `facebook`, `fb` and `FB ` as four sources. The person running it is a marketing-ops analyst with a terminal. |
-| **What was decided** | Naming rules live in one YAML file (`rules/taxonomy.yaml`). Eleven checks (T01–T11) with exact definitions. One normaliser (N1–N5). Proposals come from four fixed methods with fixed confidence tiers (100 / 95 / 80 / 60), never from a model by default. Shares are integer basis points, floored. Decisions D-001 to D-024 in `DECISIONS.md`. |
+| **What was decided** | Naming rules live in one YAML file (`rules/taxonomy.yaml`). Eleven checks (T01–T11) with exact definitions. One normaliser (N1–N4). Proposals come from four fixed methods with fixed confidence tiers (100 / 95 / 80 / 60), never from a model by default. Shares are integer basis points, floored. Decisions D-001 onward in `DECISIONS.md`. |
 | **What was left out** | No live analytics connector (GA4, Adobe), no writes back to any ad platform, no hosting, no accounts, no live model call, no learned mappings. The AI suggestion step is a flag that only ever uses a fake model (D-017). |
 | **The complete journey** | 1. Edit `rules/taxonomy.yaml`. 2. `tagrule build briefs.csv` turns a campaign brief file into compliant tagged URLs, or refuses each bad row with the check code. 3. `tagrule audit export.csv` reads an analytics/landing-page export, groups every violation, proposes a canonical value with a method and confidence, and estimates the share of sessions affected. 4. Open `report.html`; hand `fixes.csv` to whoever owns the ad accounts. Phase 1 (this kickoff's second PR) builds only the pure checks behind steps 2 and 3. |
 | **Why someone comes back in week three** | New campaigns go live weekly and tagging drifts weekly. Re-running the audit on next week's export shows whether the share of affected sessions went down, and which new raw values appeared. The rules file is the thing they keep editing. |
@@ -17,7 +17,7 @@ A row in `DECISIONS.md` outranks this document. Section 12 (worked examples) is 
 
 ## 1. Problem
 
-Campaign tagging is typed by many hands. Analytics tools treat `Google`, `google` and `google ` as three sources, so channel reports split and attribution leaks into "(other)". Marketing-ops teams usually find this months later in a spreadsheet. tagrule makes the naming rules explicit data, builds links that obey them, and audits an export against them with a fix list a person can act on.
+Campaign tagging is typed by many hands. GA4 does not lowercase UTM values, so `Google` and `google` report as two sources, and a value that no default channel rule matches lands in "Unassigned"; whether stray whitespace survives depends on the tool (not verified, section 15). Channel reports split and attribution is harder to trust. This PRD makes no claim about how often this happens or how long teams take to notice (D-036). tagrule makes the naming rules explicit data, builds links that obey them, and audits an export against them with a fix list a person can act on.
 
 This PRD makes no claim about how common these defects are in real accounts. The synthetic export injects defects at counts chosen in section 8; they are inputs, not findings.
 
@@ -35,7 +35,7 @@ This PRD makes no claim about how common these defects are in real accounts. The
 |---|---|---|
 | `version` | int | Schema version; this PRD defines `1`. |
 | `params.required` | list[str] | Param names that must be present with a non-empty value. v1: `utm_source`, `utm_medium`, `utm_campaign`. |
-| `params.optional` | list[str] | Further known param names. v1: `utm_content`, `utm_term`. |
+| `params.optional` | list[str] | Further known param names. v1: `utm_content`, `utm_term`, `utm_id`, `utm_source_platform`, `utm_creative_format`, `utm_marketing_tactic` (D-029). v1 requires `params.required` to be exactly the three above, in that order (D-030). |
 | `separators.token` | str (1 char) | Canonical in-value separator for source, medium, content, term. v1: `-`. |
 | `separators.campaign` | str (1 char) | Canonical separator between campaign tokens. v1: `_`. |
 | `sources.vocab` / `mediums.vocab` | list[str] | Canonical values. |
@@ -110,7 +110,7 @@ Confidence is a fixed tier attached to the method, not a calibrated probability 
 
 ### 4.4 Slots and order
 
-A finding belongs to a **slot**. Slot order: `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `pair`, then key findings (`key:<raw key>`) in URL order. Within a finding, codes are listed in ascending code order.
+A finding belongs to a **slot**. Slot order: `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, then any further optional params in taxonomy order (D-029), `pair`, then key findings (`key:<raw key>`) in URL order. Within a finding, codes are listed in ascending code order.
 
 ## 5. Checks (T-codes)
 
@@ -134,7 +134,7 @@ A finding belongs to a **slot**. Slot order: `utm_source`, `utm_medium`, `utm_ca
 
 - Source, medium: `match(raw, vocab, aliases)`.
 - Campaign: see 5.1.
-- Content, term: the normalised value with `NORMALISE`, 100 if it passes the charset; else none, `UNMAPPED`, 0.
+- Content, term and any further optional param: the normalised value with `EXACT` if raw equals it, else `NORMALISE`, 100, if it passes the charset; else none, `UNMAPPED`, 0. An optional param whose value normalises to the empty string gets no finding, or only T02 with proposal none, `NONE`, 0 (D-026, D-034).
 - With T02, the proposal is computed from the first value; if the first value is clean, the proposal is that value, `EXACT`, 100.
 
 ### 5.1 Campaign pattern
@@ -147,7 +147,7 @@ Split the normalised campaign on `_`.
 
 Reasons are listed in the order TOKEN_COUNT, DATE, REGION, PRODUCT, OBJECTIVE.
 
-**Campaign proposal.** No reasons → the normalised value, `NORMALISE`, 100. `TOKEN_COUNT` or `DATE` → none, `UNMAPPED`, 0. Otherwise run `match(token, token_vocab, {})` for each failing token: any `UNMAPPED` → none, `UNMAPPED`, 0; else any `AMBIGUOUS` → none, `AMBIGUOUS`, 0; else rebuild the value with each failing token replaced, method `EDIT`, confidence the minimum of the token confidences.
+**Campaign proposal.** No reasons → the normalised value at 100, method `EXACT` if raw equals it, else `NORMALISE` (D-028). `TOKEN_COUNT` or `DATE` → none, `UNMAPPED`, 0. Otherwise run `match(token, token_vocab, {})` for each failing token: any `UNMAPPED` → none, `UNMAPPED`, 0; else any `AMBIGUOUS` → none, `AMBIGUOUS`, 0; else rebuild the value with each failing token replaced, method `EDIT`, confidence the minimum of the token confidences.
 
 ## 6. Share of sessions affected
 
@@ -340,6 +340,8 @@ Live analytics or ad-platform connectors; writing fixes back anywhere; hosting o
 - The v1 vocabularies and pairs are illustrative; no claim that they match any real team's taxonomy or any analytics vendor's defaults (D-008).
 - The confidence tiers (100/95/80/60) are fixed labels, not measured precision (D-011).
 - How often these defects occur in real exports: not measured; the synthetic counts in section 8 are inputs.
+- Statements in section 1 and D-029 about GA4 (it does not lowercase UTM values; unmatched channels land in "Unassigned"; it reads `utm_id`, `utm_source_platform`, `utm_creative_format`, `utm_marketing_tactic`) come from the 2026-12-12 review's domain knowledge, not from a check against Google's documentation in this repo. Whether GA4 or other tools keep leading or trailing whitespace in a UTM value is not verified.
+- Which value an analytics tool keeps when a UTM param is repeated (T02) is not verified; tagrule uses the first value as its own rule.
 - The persona-lab PRD and NEXT.md formats were not readable from this run (rate limits); this PRD's layout follows persona-lab's PR #1 body and CLAUDE.md (D-004).
 
 ## 16. Decisions for Shane
@@ -358,6 +360,10 @@ Each has a default in force now; change it with a new DECISIONS.md row.
 | Q8 | Licence. | MIT intended, as persona-lab; no LICENSE file until Shane confirms (D-021). |
 | Q9 | Model for Phase 2 (export generator, audit, builder). | Opus (ordinary code with exact specs); Fable only if the audit grouping turns out to interact with T02/T03 in ways the examples miss (D-006). |
 | Q10 | Merge policy for tagrule. | Draft PRs only, stacked, never merged by Claude (D-001). |
+| Q11 | Should `utm_term` (often a paid-search keyword with spaces, filled in by the ad platform) be free text instead of a token? Today `hiking boots` gets T05 and a proposal `hiking-boots` at 100. | Token kind, as D-009 (D-035). |
+| Q12 | Rename the `video` medium (GA4's default channel group may read plain `video` as organic) to `paid-video` or `cpv`; add `organic-social` for reddit, an `affiliate` medium, `googleads` / `google-ads` aliases? | As in `rules/taxonomy.yaml` (D-008, D-035). |
+| Q13 | Report two headline shares (findings in source/medium/campaign/pair vs any finding), and split untagged sessions by click ID (`gclid`, `fbclid`, `msclkid`)? | One headline share; one untagged line (D-013, D-014, D-035). |
+| Q14 | Add a named check for unresolved ad-platform macros (`{keyword}`, `{{campaign.name}}`)? | No; they surface as T07 (D-035). |
 
 ## Appendix A. `rules/taxonomy.yaml` v1 (verbatim)
 
@@ -368,7 +374,9 @@ version: 1
 
 params:
   required: [utm_source, utm_medium, utm_campaign]
-  optional: [utm_content, utm_term]
+  # GA4 also reads utm_id, utm_source_platform, utm_creative_format and utm_marketing_tactic;
+  # they are known here so a correct key is not a T03 finding (D-029).
+  optional: [utm_content, utm_term, utm_id, utm_source_platform, utm_creative_format, utm_marketing_tactic]
 
 # Canonical separator inside a value, by kind (D-009). Separator characters are _ - . /
 separators:

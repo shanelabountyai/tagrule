@@ -83,3 +83,14 @@ def test_share(case: dict[str, Any]) -> None:
         assert tagged_share(rows) == (case["affected"], case["total"], case["untagged"])
     assert share_bps(case["affected"], case["total"]) == case["bps"]
     assert format_share(case["affected"], case["total"]) == case["text"]
+
+
+@pytest.mark.parametrize("case", GOLDEN["check_url"], ids=_ids("check_url"))
+def test_check_url_field(case: dict[str, Any]) -> None:
+    # PRD 5: field is "pair" for the pair slot (T10), "key" for key:<raw> slots (T03), else "value".
+    result = check_url(case["url"], RULES)
+    if isinstance(result, Untagged):
+        return
+    for f in result:
+        expected = "pair" if f.slot == "pair" else "key" if f.slot.startswith("key:") else "value"
+        assert f.field == expected

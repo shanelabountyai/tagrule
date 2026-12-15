@@ -1,5 +1,19 @@
 # NEXT
 
+## 2026-12-12: five-lens review of PRs #1 and #2, fixes (unattended run, branch `fix/review-2026-12-12`)
+
+**Built.** Five fresh lens reviews (correctness, tests, honesty, CLI/UX, marketing-ops fit) and a product-owner pass: `docs/reviews/five-lens-2026-12-12.md`. Fixes cut from `phase-1` (`127b24f`), draft PR into `phase-1`. Loader: bad YAML / non-UTF-8 / YAML tags exit 2 with one `error:` line, duplicate YAML keys refused, alias keys charset-checked, `params.required` fixed, strict `version`. Taxonomy: four GA4 params added to `params.optional` (rules hash now `f3cda8ed…495e`). CLI: empty URL exit 2, `raw=(absent)`, `detail=[…]`, confidence footer names the number. Tests: `tests/test_defects.py` (32 `check_url` cases over D1–D12 and every T-code, 3 untagged), more loader, CLI, field and property tests. Docs: PRD 0/1/3.1/4.4/5/5.1/15/16 and Appendix A (kickoff docs, fixed on this branch), README, `fixtures/README.md`.
+
+**Checked.** 8 MUST-FIX found, all re-verified on `127b24f` and fixed. 15 worked examples re-derived by hand: 15 agree. Golden fixtures not edited; no test deleted, skipped or weakened.
+
+**Decided.** D-027 to D-036 (run defaults; Shane can change any).
+
+**Left open.** PRD Q11–Q14 (utm_term as free text, `video` medium and other taxonomy additions, two headline shares and click-ID split, macro check) — defaults unchanged (D-035). T02/T11 shared `detail`, duplicate T03 key findings, report accessibility spec: Phase 2–3. CLAUDE.md "pinned by a test" wording and PR #2 body wording not edited.
+
+**Gate (local, fix branch).** `uv sync --locked` exit 0 · `uv run ruff check .` "All checks passed!" · `uv run ruff format --check .` "27 files already formatted" · `uv run mypy` "Success: no issues found in 19 source files" · `uv run pytest` "165 passed". CI: see the fix PR.
+
+**You:** read PRD section 16 (Decisions for Shane, now Q1–Q14), answer any you disagree with in a local session so it becomes a DECISIONS.md row; then review the fix PR and fold it into `phase-1` yourself if you agree.
+
 ## 2026-12-12: Phase 1, pure rule checks (unattended run, branch `phase-1`)
 
 **Built.** `rules.py` (typed loader, PRD 3.1 refusals, rules hash), `query.py` (Q1–Q5), `normalise.py` (N1–N4, charsets), `distance.py` (OSA), `match.py` (M1–M3, fixed tiers), `campaign.py` (P1–P5 and proposal), `checks.py` (`check_url`, T01–T11, slot order), `share.py` (floored basis points), CLI `rules-hash` and `check-url`. `fixtures/golden/examples.yaml` holds E-01–E-56 typed from the PRD; `tests/test_golden.py` pins all 56.

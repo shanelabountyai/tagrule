@@ -9,11 +9,15 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, ValidationError, model_validator
 
 TOKEN_CHARSET = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 CAMPAIGN_CHARSET = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
 CAMPAIGN_TOKENS = ["date", "region", "product", "objective"]
+# v1 checks are written for these three required params, in PRD 4.4 slot order (D-030).
+REQUIRED_PARAMS = ["utm_source", "utm_medium", "utm_campaign"]
+# PRD 4.4 slot order for the named slots; further optional params follow in taxonomy order (D-029).
+SLOT_ORDER = [*REQUIRED_PARAMS, "utm_content", "utm_term"]
 
 DEFAULT_RULES_PATH = Path("rules/taxonomy.yaml")
 
@@ -55,7 +59,7 @@ class Campaign(_Strict):
 
 
 class Rules(_Strict):
-    version: int
+    version: StrictInt
     params: Params
     separators: Separators
     sources: Vocab
@@ -70,7 +74,9 @@ class Rules(_Strict):
 
     @property
     def known_params(self) -> list[str]:
-        return [*self.params.required, *self.params.optional]
+        """Known param names in slot order: PRD 4.4's named slots, then other optional params (D-029)."""
+        names = [*self.params.required, *self.params.optional]
+        return [n for n in SLOT_ORDER if n in names] + [n for n in names if n not in SLOT_ORDER]
 
     def campaign_vocab(self, token: str) -> list[str]:
         vocab: list[str] = getattr(self.campaign, token)
@@ -94,7 +100,9 @@ def _charset(key: str, values: list[str], pattern: re.Pattern[str]) -> None:
 def _validate(r: Rules) -> None:
     if r.version != 1:
         raise RulesError(f"version: expected 1, got {r.version}")
-    _no_duplicates("params", r.known_params)
+    if r.params.required != REQUIRED_PARAMS:
+        raise RulesError(f"params.required: v1 requires exactly {REQUIRED_PARAMS}")
+    _no_duplicates("params", [*r.params.required, *r.params.optional])
     for name in r.known_params:
         if name != name.strip().lower() or not name.startswith("utm"):
             raise RulesError(f"params: {name!r} must be lowercase and start with 'utm'")
@@ -111,6 +119,10 @@ def _validate(r: Rules) -> None:
                 raise RulesError(f"{key}.aliases: target {target!r} of {alias!r} is not in the vocab")
             if alias in voc.vocab:
                 raise RulesError(f"{key}.aliases: alias {alias!r} equals a vocab entry")
+            # M2 compares the normalised value, so an alias key that is not already normalised
+            # could never match (D-031).
+            if not TOKEN_CHARSET.fullmatch(alias):
+                raise RulesError(f"{key}.aliases: alias {alias!r} fails the token charset")
     for source, mediums in r.pairs.items():
         if source not in r.sources.vocab:
             raise RulesError(f"pairs: unknown source {source!r}")
@@ -148,12 +160,46 @@ def parse_rules(data: Any) -> Rules:
         raise RulesError(f"{loc}: {first['msg']}") from None
 
 
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """SafeLoader that refuses a duplicate mapping key instead of keeping the last one (PRD 3.1)."""
+
+
+class DuplicateKeyError(yaml.YAMLError):
+    def __init__(self, key: object, line: int) -> None:
+        super().__init__(f"duplicate key {key!r} at line {line}")
+
+
+def _construct_unique_mapping(loader: yaml.SafeLoader, node: yaml.MappingNode, deep: bool = False) -> Any:
+    seen: set[object] = set()
+    for key_node, _ in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in seen:
+            raise DuplicateKeyError(key, key_node.start_mark.line + 1)
+        seen.add(key)
+    return loader.construct_mapping(node, deep=deep)
+
+
+_UniqueKeyLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _construct_unique_mapping)
+
+
 def load_rules(path: Path = DEFAULT_RULES_PATH) -> Rules:
+    """Read, parse and validate a taxonomy file. Every failure is a RulesError (exit 2 in the CLI)."""
     try:
         text = path.read_text(encoding="utf-8")
     except OSError as exc:
         raise RulesError(f"{path}: cannot read ({exc.strerror})") from None
-    return parse_rules(yaml.safe_load(text))
+    except UnicodeDecodeError:
+        raise RulesError(f"{path}: not valid UTF-8") from None
+    try:
+        data = yaml.load(text, Loader=_UniqueKeyLoader)  # _UniqueKeyLoader is a SafeLoader subclass
+    except DuplicateKeyError as exc:
+        raise RulesError(f"{path}: {exc}") from None
+    except yaml.YAMLError as exc:
+        mark = getattr(exc, "problem_mark", None)
+        where = f" at line {mark.line + 1}, column {mark.column + 1}" if mark is not None else ""
+        problem = getattr(exc, "problem", None) or "cannot parse"
+        raise RulesError(f"{path}: invalid YAML{where} ({problem})") from None
+    return parse_rules(data)
 
 
 def rules_hash(rules: Rules) -> str:
