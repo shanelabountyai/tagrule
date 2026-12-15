@@ -23,3 +23,7 @@ jobs:
         run: uv run mypy
       - name: pytest
         run: uv run pytest
+      - name: eval
+        run: uv run tagrule eval
+      - name: fixtures regenerate
+        run: uv run python tools/build_export.py --seed 20261212 --check
