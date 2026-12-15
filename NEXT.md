@@ -1,5 +1,27 @@
 # NEXT
 
+## 2026-12-15: Phase 2, link builder, export, audit, eval (unattended run, branch `phase-2`)
+
+**Built.** Cut from `fix/review-2026-12-12` at `24fa950` (PRs #2 and #3 still open, D-037). `tagrule build` (PRD 7: checks shared with `check_url`, `--fix` ≥ 95 only, B01, URL assembly, `links.csv`); `fixtures/briefs.csv` (24 hand-written briefs, D-040) and `tools/build_export.py --seed 20261212` (PRD 8, D-041) writing `fixtures/export.csv` (360 rows) and `fixtures/answer_key.csv`; `tagrule audit` (export contract, headline share, per-code table, `fixes.csv`, variant clusters); `tagrule eval` (manifest check, 63 golden cases, recall per defect type). `fixtures/golden/phase2.yaml` (E-57–E-63) and `MANIFEST.json` were committed before any Phase 2 code (D-039). CI gains `tagrule eval` and the fixtures `--check` step. No new dependency (D-048).
+
+**Exit criteria.**
+1. E-57–E-63 pinned (`tests/test_build.py`, `tests/test_audit.py`, `tagrule eval`); `examples.yaml` and `tests/test_golden.py` untouched. Met.
+2. `build_export.py --seed 20261212 --check` → "2 of 2 files byte-identical"; `tests/test_export.py` pins the PRD 8 counts and that each injected row carries exactly its expected codes. Met.
+3. `tagrule eval` → "63 cases / 63 match / 0 differ"; recall D1–D12 each n of n, clean 150 of 150. This is measured on synthetic rows injected to fit these rules, so it is not evidence about real exports (D-051). Met.
+4. README documents `build`, `audit`, `eval`, the generator, and exit codes. Met.
+5. Gate green locally (below). CI: see the PR.
+6. A fresh reviewer re-derived E-57–E-63 from the PRD alone (7 of 7 agree) and a 6-row `fixes.csv` (byte-identical). 1 MUST-FIX and 4 SHOULD-FIX were fixed with tests (D-049–D-052).
+
+**Decided.** D-037–D-052 (run defaults; Shane can change any).
+
+**Left open.** Review nits: `base_url` is not validated (a base `not a url` builds); a base ending in `&` with no `?` gets `?` appended (`…/p&?utm_…`), and no row pins this; eval does not refuse a shrunken manifest (pytest does); CSV error line numbers point at the last line of a multi-line quoted record. Also: spreadsheet formula injection in `fixes.csv` raw values (a raw `=…` is written as is); Phase 3 report, `--suggest fake`; PRD Q1–Q14 at defaults; persona-lab still unreadable (D-038).
+
+**Gate (local, phase-2 head).** Base `24fa950`: sync 0 · ruff 0 "All checks passed!" · format 0 "28 files already formatted" · mypy 0 "19 source files" · pytest 0 "165 passed". Head: `uv sync --locked` 0 · `uv run ruff check .` 0 "All checks passed!" · `uv run ruff format --check .` 0 "39 files already formatted" · `uv run mypy` 0 "Success: no issues found in 29 source files" · `uv run pytest` 0 "248 passed" · `uv run tagrule eval` 0 "63 cases / 63 match / 0 differ" · `uv run python tools/build_export.py --seed 20261212 --check` 0 "2 of 2 files byte-identical".
+
+**Not verified.** Anything about real analytics exports; the D6 unknown-source names and platform names are UTM vocabulary only (D-027).
+
+**You:** review PR #2, then #3, then the Phase 2 PR, in that order. Answer any PRD Q1–Q14 you disagree with in a local session (it becomes a DECISIONS.md row). Pick the Phase 3 model (report and `--suggest fake`): the recommendation is Sonnet for the report layout or Opus if you want the T02/T03 report wording judged, with Fable not needed. To let runs read persona-lab, add it to the scheduled task's repositories.
+
 ## 2026-12-12: five-lens review of PRs #1 and #2, fixes (unattended run, branch `fix/review-2026-12-12`)
 
 **Built.** Five fresh lens reviews (correctness, tests, honesty, CLI/UX, marketing-ops fit) and a product-owner pass: `docs/reviews/five-lens-2026-12-12.md`. Fixes cut from `phase-1` (`127b24f`), draft PR into `phase-1`. Loader: bad YAML / non-UTF-8 / YAML tags exit 2 with one `error:` line, duplicate YAML keys refused, alias keys charset-checked, `params.required` fixed, strict `version`. Taxonomy: four GA4 params added to `params.optional` (rules hash now `f3cda8ed…495e`). CLI: empty URL exit 2, `raw=(absent)`, `detail=[…]`, confidence footer names the number. Tests: `tests/test_defects.py` (32 `check_url` cases over D1–D12 and every T-code, 3 untagged), more loader, CLI, field and property tests. Docs: PRD 0/1/3.1/4.4/5/5.1/15/16 and Appendix A (kickoff docs, fixed on this branch), README, `fixtures/README.md`.
