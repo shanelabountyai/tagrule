@@ -8,7 +8,7 @@ from tagrule import __version__
 from tagrule.audit import audit, fixes_csv, load_export, summary_lines
 from tagrule.build import build_link, load_briefs, write_links
 from tagrule.checks import CODE_NAMES, Untagged, check_url
-from tagrule.csvio import InputError
+from tagrule.csvio import InputError, same_file, write_bytes_atomic
 from tagrule.evaluate import load_answer_key, recall
 from tagrule.golden import ManifestError, run_golden
 from tagrule.rules import DEFAULT_RULES_PATH, RulesError, load_rules, rules_hash
@@ -25,6 +25,13 @@ FixOption = typer.Option(False, "--fix", help="Apply NORMALISE and ALIAS proposa
 def _fail(message: object) -> typer.Exit:
     typer.echo(f"error: {message}", err=True)
     return typer.Exit(2)
+
+
+def _refuse_input_as_output(out: Path, *inputs: Path) -> None:
+    """An output that names an input file (any spelling, symlink or hard link) is refused (D-072)."""
+    for path in inputs:
+        if same_file(out, path):
+            raise _fail(f"{out}: is an input file ({path}); choose another output path")
 
 
 @app.callback()
@@ -90,6 +97,7 @@ def build_command(
     rules: Path = RulesOption,
 ) -> None:
     """Build tagged links from a brief file (PRD 7). Exit 0 all OK, 1 any REFUSED, 2 bad input."""
+    _refuse_input_as_output(out, briefs, rules)
     try:
         loaded = load_rules(rules)
         rows = load_briefs(briefs)
@@ -111,6 +119,7 @@ def build_command(
 @app.command("audit")
 def audit_command(export: Path, out: Path = AuditOutOption, rules: Path = RulesOption) -> None:
     """Audit an export (PRD 3.4): write DIR/fixes.csv and print a summary. Exit 0, or 2 on bad input."""
+    _refuse_input_as_output(out / "fixes.csv", export, rules)
     try:
         loaded = load_rules(rules)
         rows = load_export(export)
@@ -120,7 +129,7 @@ def audit_command(export: Path, out: Path = AuditOutOption, rules: Path = RulesO
     fixes = out / "fixes.csv"
     try:
         out.mkdir(parents=True, exist_ok=True)
-        fixes.write_bytes(fixes_csv(result.groups))
+        write_bytes_atomic(fixes, fixes_csv(result.groups))
     except OSError as exc:
         raise _fail(f"{fixes}: cannot write ({exc.strerror})") from None
     for line in summary_lines(result, str(export), rules_hash(loaded), str(fixes)):
