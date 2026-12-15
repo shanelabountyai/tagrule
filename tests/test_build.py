@@ -225,3 +225,38 @@ def test_cli_build_bad_input_exits_2(tmp_path: Path) -> None:
     assert result.exit_code == 2
     assert "error:" in result.stderr
     assert not (tmp_path / "o.csv").exists()
+
+
+# Independent review 2026-12-15 (D-049): --fix must not hide an empty or misplaced campaign field.
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"date": "202611_na", "region": ""},
+        {"region": "na_atlas", "product": ""},
+        {"region": ""},
+        {"product": "Atlas Beacon"},
+    ],
+)
+def test_fix_never_rewrites_a_campaign_with_bad_fields(rules: Rules, fields: dict[str, str]) -> None:
+    got = build_link(brief(**fields), rules, fix=True)
+    assert got.status == "REFUSED"
+    assert got.url == ""
+
+
+def test_cli_build_unwritable_out_exits_2(tmp_path: Path) -> None:
+    good = _write(tmp_path, f"{HEADER}\nb1,https://shop.example.com/p,google,cpc,202611,na,atlas,leadgen,,\n")
+    for out in (tmp_path / "no" / "dir" / "links.csv", tmp_path):
+        result = runner.invoke(app, ["build", str(good), "--out", str(out), *R])
+        assert result.exit_code == 2
+        assert result.stderr.startswith("error:")
+        assert "Traceback" not in result.stdout + result.stderr
+
+
+def test_bom_is_accepted(tmp_path: Path) -> None:
+    # D-050: spreadsheet tools often save UTF-8 CSV with a byte-order mark.
+    p = tmp_path / "b.csv"
+    p.write_bytes(
+        b"\xef\xbb\xbf"
+        + f"{HEADER}\nb1,https://x.example.com,google,cpc,202611,na,atlas,leadgen,,\n".encode()
+    )
+    assert [b.brief_id for b in load_briefs(p)] == ["b1"]

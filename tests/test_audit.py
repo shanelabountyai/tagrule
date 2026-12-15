@@ -237,3 +237,10 @@ def test_cli_audit_is_byte_identical_on_the_fixture(tmp_path: Path) -> None:
         assert result.exit_code == 0
         outs.append(((out / "fixes.csv").read_bytes(), result.stdout.replace(str(out), "OUT")))
     assert outs[0] == outs[1]
+
+
+def test_cli_audit_out_is_a_file_exits_2(tmp_path: Path) -> None:
+    p = _write(tmp_path, EXPORT_HEAD + f"r1,2026-11-01,{U}{OK},4\n")
+    result = runner.invoke(app, ["audit", str(p), "--out", str(p), *R])
+    assert result.exit_code == 2
+    assert result.stderr.startswith("error:")

@@ -1,6 +1,6 @@
 # tagrule
 
-UTM and campaign-taxonomy governor. Naming rules for UTM parameters and campaign names live in one YAML file; a link builder turns a campaign brief file into compliant tagged URLs; an audit reads an analytics/landing-page export, groups every violation, proposes a canonical value with a method and confidence, and estimates the share of sessions affected. Output: a static HTML report and a CSV of proposed fixes.
+UTM and campaign-taxonomy governor. Naming rules for UTM parameters and campaign names live in one YAML file; a link builder turns a campaign brief file into compliant tagged URLs; an audit reads an analytics/landing-page export, groups every violation, proposes a canonical value with a method and confidence, and estimates the share of sessions affected. Output today: a CSV of proposed fixes and a plain-text summary; a static HTML report is planned for Phase 3.
 
 > **Scope honesty.** Synthetic data only: "Tamsin Ridge Outfitters" and its products are invented and have not been checked against real companies. The taxonomy is an illustrative sample, not an industry standard. Confidence values are fixed tiers by method, not measured precision. Defect counts in the synthetic export (`fixtures/export.csv`) are chosen inputs (PRD section 8, D-019), not findings about real accounts; the recall that `tagrule eval` prints is measured on that synthetic export only. Ad-platform names such as `google` or `facebook` appear only as UTM vocabulary, not as data about those companies (D-027). No model call, no network, no connector. Not deployed.
 

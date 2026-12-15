@@ -3,7 +3,9 @@
 The only randomness in the repository: one random.Random(seed), no clock, no network. Writes
 export.csv (row_id,date,landing_page_url,sessions) and answer_key.csv (row_id,defect,slot).
 Defect counts are chosen inputs for coverage, not findings about real accounts (D-019).
-It never calls check_url, so `tagrule eval` measures the audit against an independent key.
+It never calls check_url, but it does use the same engine: build_link (for the clean links) and
+match (D4 typos are redrawn until match returns the original). So the answer key is independent of
+check_url's output only, and D4's proposal recall holds by construction (D-051).
 
     uv run python tools/build_export.py --seed 20261212 [--out DIR] [--check]
 """

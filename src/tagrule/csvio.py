@@ -16,6 +16,7 @@ def read_csv(path: Path, header: Sequence[str]) -> list[tuple[int, list[str]]]:
     """Return (line number, fields) for every data row; the header must equal `header` exactly."""
     try:
         text = path.read_bytes().decode("utf-8")
+        text = text.removeprefix("\ufeff")  # D-050: a UTF-8 byte-order mark is accepted and dropped
     except OSError as exc:
         raise InputError(f"{path}: cannot read ({exc.strerror})") from None
     except UnicodeDecodeError:

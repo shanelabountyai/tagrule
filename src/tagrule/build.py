@@ -94,13 +94,23 @@ def _codes(findings: list[Finding], base_has_utm: bool) -> list[str]:
     return sorted(codes)
 
 
+def _campaign_fields_are_tokens(brief: Brief) -> bool:
+    """D-049: --fix may rewrite the campaign only if each of the four brief fields is one non-empty token,
+    so a fix can never hide an empty field or move a token from one field to another."""
+    fields = [brief.date, brief.region, brief.product, brief.objective]
+    return all(len(n) > 0 and "_" not in n for n in (normalise(v, "campaign") for v in fields))
+
+
 def build_link(brief: Brief, rules: Rules, fix: bool = False) -> LinkResult:
     base_has_utm = is_tagged(parse_query(brief.base_url))
     values = brief.values()
     findings = check_params(_params(values, rules), rules)
     if fix and findings:
+        fixable_campaign = _campaign_fields_are_tokens(brief)
         for f in findings:
             p = f.proposal
+            if f.slot == "utm_campaign" and not fixable_campaign:
+                continue
             if f.field == "value" and p.value is not None and p.confidence >= FIX_THRESHOLD:
                 values[f.slot] = p.value
         findings = check_params(_params(values, rules), rules)  # T10 is evaluated after fixes

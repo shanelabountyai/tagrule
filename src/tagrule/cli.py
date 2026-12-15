@@ -96,7 +96,10 @@ def build_command(
     except (RulesError, InputError) as exc:
         raise _fail(exc) from None
     results = [build_link(b, loaded, fix=fix) for b in rows]
-    write_links(out, results)
+    try:
+        write_links(out, results)
+    except OSError as exc:
+        raise _fail(f"{out}: cannot write ({exc.strerror})") from None
     refused = [r for r in results if r.status == "REFUSED"]
     for r in refused:
         typer.echo(f"REFUSED {r.brief_id}: {';'.join(r.codes)}")
@@ -114,9 +117,12 @@ def audit_command(export: Path, out: Path = AuditOutOption, rules: Path = RulesO
     except (RulesError, InputError) as exc:
         raise _fail(exc) from None
     result = audit(rows, loaded)
-    out.mkdir(parents=True, exist_ok=True)
     fixes = out / "fixes.csv"
-    fixes.write_bytes(fixes_csv(result.groups))
+    try:
+        out.mkdir(parents=True, exist_ok=True)
+        fixes.write_bytes(fixes_csv(result.groups))
+    except OSError as exc:
+        raise _fail(f"{fixes}: cannot write ({exc.strerror})") from None
     for line in summary_lines(result, str(export), rules_hash(loaded), str(fixes)):
         typer.echo(line)
 

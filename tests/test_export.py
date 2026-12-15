@@ -124,3 +124,42 @@ def test_bad_rules_exit_2(tmp_path: Path) -> None:
     assert result.returncode == 2
     assert result.stderr.startswith("error:")
     assert RULES_PATH.exists()
+
+
+def test_each_defect_row_has_exactly_its_expected_codes(rules: Rules) -> None:
+    # Review 2026-12-15: PRD 8 "at most one injected defect per row" and the expected-codes column.
+    # Each row's findings, as (slot, code) with key slots shown as "key", must equal the expected set.
+    from tagrule.checks import Untagged, check_url
+
+    expected = {
+        "D1": "T04",
+        "D2": "T05",
+        "D3": "T06",
+        "D5": "T09",
+        "D6": "T08",
+        "D7": "T01",
+        "D9": "T02",
+        "D10": "T10",
+        "D11": "T11",
+    }
+    export = _rows(FIXTURES / "export.csv")
+    key = _rows(FIXTURES / "answer_key.csv")
+    for row, answer in zip(export, key, strict=True):
+        result = check_url(row["landing_page_url"], rules)
+        defect, slot = answer["defect"], answer["slot"]
+        if defect == "D12":
+            assert isinstance(result, Untagged), row
+            continue
+        assert not isinstance(result, Untagged), row
+        got = {("key" if f.field == "key" else f.slot, c) for f in result for c in f.codes}
+        if defect == "clean":
+            want: set[tuple[str, str]] = set()
+        elif defect == "D4":
+            want = {(slot, "T11" if slot == "utm_campaign" else "T08")}
+        elif defect == "D8":
+            want = {(slot, "T01"), ("key", "T03")}
+        else:
+            want = {(slot, expected[defect])}
+        assert got == want, row
+        if defect == "D6":
+            assert result[0].proposal.method == "UNMAPPED", row
