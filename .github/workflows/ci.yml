@@ -27,3 +27,5 @@ jobs:
         run: uv run tagrule eval
       - name: fixtures regenerate
         run: uv run python tools/build_export.py --seed 20261212 --check
+      - name: demo
+        run: bash tools/demo.sh
