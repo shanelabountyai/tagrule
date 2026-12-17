@@ -9,7 +9,7 @@ from tagrule import __version__
 from tagrule.audit import audit, fixes_csv, load_export, summary_lines
 from tagrule.build import build_link, load_briefs, write_links
 from tagrule.checks import CODE_NAMES, Untagged, check_url
-from tagrule.csvio import InputError
+from tagrule.csvio import InputError, same_file, write_bytes_atomic
 from tagrule.evaluate import load_answer_key, recall
 from tagrule.golden import ManifestError, run_golden
 from tagrule.report import TOP_N, ReportInputs, render_report
@@ -43,6 +43,13 @@ def _load_rules(path: Path) -> Rules:
         if path == DEFAULT_RULES_PATH and not path.exists():
             raise RulesError(f"{exc}; run from the repository root or pass --rules PATH") from None
         raise
+
+
+def _refuse_input_as_output(out: Path, *inputs: Path) -> None:
+    """An output that names an input file (any spelling, symlink or hard link) is refused (D-072)."""
+    for path in inputs:
+        if same_file(out, path):
+            raise _fail(f"{out}: is an input file ({path}); choose another output path")
 
 
 @app.callback()
@@ -108,6 +115,7 @@ def build_command(
     rules: Path = RulesOption,
 ) -> None:
     """Build tagged links from a brief file (PRD 7). Exit 0 all OK, 1 any REFUSED, 2 bad input."""
+    _refuse_input_as_output(out, briefs, rules)
     try:
         loaded = _load_rules(rules)
         rows = load_briefs(briefs)
@@ -140,6 +148,8 @@ def audit_command(
     """
     if suggest is not None and suggest not in MODELS:
         raise _fail(f"--suggest: only 'fake' is available (got {suggest!r}); there is no real model")
+    _refuse_input_as_output(out / "fixes.csv", export, rules)
+    _refuse_input_as_output(out / "report.html", export, rules)
     try:
         loaded = _load_rules(rules)
         rows = load_export(export)
@@ -152,8 +162,8 @@ def audit_command(
     fixes, report = out / "fixes.csv", out / "report.html"
     try:
         out.mkdir(parents=True, exist_ok=True)
-        fixes.write_bytes(fixes_csv(result.groups))
-        report.write_bytes(render_report(result, inputs, fake))
+        write_bytes_atomic(fixes, fixes_csv(result.groups))
+        write_bytes_atomic(report, render_report(result, inputs, fake))
     except OSError as exc:
         raise _fail(f"{exc.filename or out}: cannot write ({exc.strerror})") from None
     for line in summary_lines(result, str(export), rules_hash(loaded), str(fixes)):

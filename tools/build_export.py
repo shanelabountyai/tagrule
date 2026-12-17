@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 from tagrule.build import Brief, assemble_url, build_link, load_briefs
-from tagrule.csvio import InputError, csv_bytes
+from tagrule.csvio import InputError, csv_bytes, write_bytes_atomic
 from tagrule.match import CONFIDENCE_EDIT, Proposal, match
 from tagrule.rules import Rules, RulesError, load_rules
 
@@ -225,15 +225,27 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     targets = [(args.out / "export.csv", export), (args.out / "answer_key.csv", answer)]
+    # D-074: an output-path problem is one error line and exit 2, never a traceback; every target is
+    # checked before anything is written, so a bad target leaves no half-written pair behind.
+    try:
+        if args.check:
+            differ = [str(p) for p, data in targets if not p.exists() or p.read_bytes() != data]
+        else:
+            args.out.mkdir(parents=True, exist_ok=True)
+            bad = [p for p, _ in targets if p.exists() and not p.is_file()]
+            if bad:
+                raise IsADirectoryError(21, "not a regular file", str(bad[0]))
+            for p, data in targets:
+                write_bytes_atomic(p, data)
+    except OSError as exc:
+        print(f"error: {exc.filename or args.out}: cannot write or read ({exc.strerror})", file=sys.stderr)
+        return 2
     if args.check:
-        differ = [str(p) for p, data in targets if not p.exists() or p.read_bytes() != data]
         for p in differ:
             print(f"DIFFERS {p}")
         print(f"{len(targets) - len(differ)} of {len(targets)} files byte-identical (seed {args.seed})")
         return 1 if differ else 0
-    args.out.mkdir(parents=True, exist_ok=True)
-    for p, data in targets:
-        p.write_bytes(data)
+    for p, _ in targets:
         print(f"wrote {p}")
     return 0
 
