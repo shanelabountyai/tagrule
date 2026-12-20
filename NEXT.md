@@ -1,5 +1,19 @@
 # NEXT
 
+## 2026-12-20: closeout pack (unattended run, branch `closeout`)
+
+**Closure status.** tagrule is finished and **not deployed**. Closeout items done on 2026-12-20: (a) `docs/DEMO.md` re-checked against a fresh `bash tools/demo.sh`, 23 of 23 quoted lines found, two wording fixes (D-079); (b) `docs/RELEASE_NOTES.md`; (c) `docs/tagrule/CLOSEOUT.md` (built, verified how, left open, not verified, copy for Shane); (d) cost review D-080: nothing deployed or billed found, 5 settings endpoints unreadable (403); (e) `docs/tagrule/BRIEF.md` with `docs/tagrule/brief/report-top.png`; (f) `docs/tagrule/LINKEDIN-DRAFTS.md`, 2 drafts and 2 unused angles. No code, rule, fixture, golden case or expected value changed. Cut from `main` at `2e2a46c`.
+
+**Decided.** D-078 (not-deployed closeout; model: configured `claude-opus-5-5`, runtime reported Opus 5.5), D-079 (DEMO.md), D-080 (cost), D-081 (LinkedIn drafts stay in the repo; Ledger read only), D-082 (brief and screenshot).
+
+**Left open.** D-076 rules (`base_url` validation first); Phase 2 nits: `&`-ended base, multi-line CSV line numbers; `report.html` failing after `fixes.csv` is written; PRD Q1–Q14; LICENSE (D-021); no accessibility scan. Two items the Phase 3 entry below lists as open are **fixed and re-verified today**: formula cells (D-070, `'=HYPERLINK(1)` written) and the shrunken manifest (D-073, exit 2). Full table in `CLOSEOUT.md`.
+
+**Gate (local, `main` at `2e2a46c`, before closeout files).** `uv sync --locked` 0 · `uv run ruff check .` 0 "All checks passed!" · `uv run ruff format --check .` 0 "48 files already formatted" · `uv run mypy` 0 "Success: no issues found in 36 source files" · `uv run pytest` 0 "366 passed" · `uv run tagrule eval` 0 "63 cases / 63 match / 0 differ" · `uv run python tools/build_export.py --seed 20261212 --check` 0 "2 of 2 files byte-identical (seed 20261212)" · `bash tools/demo.sh` 0. Branch head: see the PR body. CI: see the PR.
+
+**Not verified.** Real exports; the report in a screen reader or a non-Chromium browser; Pages, environments, secrets, variables and webhooks (403 from the cloud proxy); the invented names against real trademarks.
+
+**You:** review the draft PR "tagrule closeout pack" (left as a draft on purpose: it adds a screenshot and is the first closeout here). Pick which LinkedIn draft, if any, goes into the Ledger (read draft B beside Ledger post #160 first). Fix the two README lines flagged in `CLOSEOUT.md` "Copy for Shane". In repository settings, confirm there are no secrets, variables, environments or webhooks (D-080). Decide D-076 and confirm the licence.
+
 ## 2026-12-15: Phase 3, static report, `--suggest fake`, CLI polish, demo (unattended run, branch `phase-3`)
 
 **Built.** Cut from `phase-2` at `1ffbc71` (D-053; PR #4 still open). `src/tagrule/report.py`: `report.html` with PRD 9 sections 1–7, stdlib only, escaped raw values with whitespace drawn, top 50 fix lines, no scripts or links (D-055–D-060). `src/tagrule/suggest.py`: `SuggestionModel` protocol, one implementation `FakeModel` (a fixed template), a labelled column for AMBIGUOUS/UNMAPPED lines only (D-061). CLI: `audit` writes `report.html` beside `fixes.csv` and takes `--suggest fake` (anything else exits 2); a missing default rules file says to run from the repository root (D-062). `docs/demo/report.html` and `docs/demo/fixes.csv` regenerate byte for byte (D-063). `tools/demo.sh` (8 stops, `uv run --locked --offline`), `docs/DEMO.md` with a "Verified by" line per stop, `fixtures/demo_briefs.csv` (E-58, E-61–E-63), CI step `bash tools/demo.sh` (D-064, D-067). README rewritten as the finished tool (D-066). No new dependency (D-065).
