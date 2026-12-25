@@ -1,5 +1,17 @@
 # NEXT
 
+## 2026-12-24: independent review of PR #6 (unattended run, branch `closeout`)
+
+**Built.** A fresh reviewer read the diff, the PR body and CLAUDE.md. Fixed on this branch in 3 docs-only commits (`5ee5bb6`, `fe36bb5`, `85dd22e`): DEMO.md stop 7 no longer says `demo.sh` exits non-zero on a `cmp` difference (it exits 0; `cmp … && echo` is exempt from `set -e`); BRIEF and LinkedIn draft wording (no "eight rows in the report", which no command printed; the guess is shown by `check-url` and `audit`, while `build` only refuses; no job title; the dedupe section is cut to 1 line with no private Ledger detail; "made-up retailer"); RELEASE_NOTES and CLOSEOUT note that D-077 overrode Q10 for PRs #2–#4. No code, test, fixture or golden value changed.
+
+**Decided.** D-083 (fix wording only; leave rows D-078 and D-081 as written).
+
+**Left open.** `tools/demo.sh` does not fail on drift in `docs/demo/`, so the CI step `bash tools/demo.sh` cannot catch it (pytest does); it is in the CLOSEOUT "Left open" table and needs a later code PR. Optional trims to D-078 ("about 22 seconds", unsourced) and D-081 (career-numbers wording, Ledger size), which are Shane's to make before merge. "I built" in the drafts. Everything in the 2026-12-20 entry below is still open.
+
+**Gate (local, branch head after the fixes).** `uv sync --locked` 0 · `uv run ruff check .` "All checks passed!" · `uv run ruff format --check .` "52 files already formatted" · `uv run mypy` "Success: no issues found in 36 source files" · `uv run pytest` "366 passed". CI: see the PR comment.
+
+**You:** read the Dec 24 review comment on PR #6. If you accept the wording, mark the PR ready and merge it (D-001 keeps Claude and the merge loop from merging it). Optionally trim D-078 and D-081 first. Pick a LinkedIn draft, if any.
+
 ## 2026-12-20: closeout pack (unattended run, branch `closeout`)
 
 **Closure status.** tagrule is finished and **not deployed**. Closeout items done on 2026-12-20: (a) `docs/DEMO.md` re-checked against a fresh `bash tools/demo.sh`, 23 of 23 quoted lines found, two wording fixes (D-079); (b) `docs/RELEASE_NOTES.md`; (c) `docs/tagrule/CLOSEOUT.md` (built, verified how, left open, not verified, copy for Shane); (d) cost review D-080: nothing deployed or billed found, 5 settings endpoints unreadable (403); (e) `docs/tagrule/BRIEF.md` with `docs/tagrule/brief/report-top.png`; (f) `docs/tagrule/LINKEDIN-DRAFTS.md`, 2 drafts and 2 unused angles. No code, rule, fixture, golden case or expected value changed. Cut from `main` at `2e2a46c`.
