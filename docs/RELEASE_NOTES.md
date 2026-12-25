@@ -32,7 +32,7 @@ These were run before the closeout files were added; the PR body repeats the gat
 
 ### Not in it
 
-No live analytics or ad-platform connector, no writing fixes back anywhere, no hosting, no accounts, no real model call, no learned matching (PRD section 14). No LICENSE file yet (D-021, PRD Q8). PRD questions Q1–Q14 are still at their defaults.
+No live analytics or ad-platform connector, no writing fixes back anywhere, no hosting, no accounts, no real model call, no learned matching (PRD section 14). No LICENSE file yet (D-021, PRD Q8). PRD questions Q1–Q14 are still at their defaults, except Q10 (merge policy), which D-077 overrode for PRs #2–#4.
 
 ### Known limits and open items
 
