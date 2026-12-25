@@ -1,6 +1,6 @@
 # tagrule: exec brief (draft)
 
-Draft for Shane to edit. Shane LaBounty, Principal, Lab Intelligence. A sample build on synthetic data: no client, no real account, not deployed. Every number below was printed by a command in this repository, named beside it.
+Draft for Shane to edit. Shane LaBounty, Lab Intelligence (title for Shane to add). A sample build on synthetic data: no client, no real account, not deployed. Every number below was printed by a command in this repository, named beside it.
 
 ## At a glance
 
@@ -19,7 +19,7 @@ Draft for Shane to edit. Shane LaBounty, Principal, Lab Intelligence. A sample b
 
 ## The problem it is built around
 
-Campaign links are typed by many people. One source ends up as `Facebook`, `facebook`, `fb` and ` facebook`, and a channel report splits into four rows. tagrule's position is that the fix is a written rule plus a check, not a cleanup project each quarter. That is the design premise, not a measured claim about how often this happens (PRD section 1 makes no frequency claim).
+Campaign links are typed by many people. One source ends up as `Facebook`, `facebook`, `fb` and ` facebook`, and a channel report can split into several rows. tagrule's position is that the fix is a written rule plus a check, not a cleanup project each quarter. That is the design premise, not a measured claim about how often this happens (PRD section 1 makes no frequency claim).
 
 ## What the build shows, on synthetic data
 
@@ -33,7 +33,7 @@ All figures are from the invented company "Tamsin Ridge Outfitters" and a 360-ro
 ## Decisions that shaped it
 
 1. **Rules are data.** Vocabularies, aliases, allowed source/medium pairs and the campaign pattern sit in `rules/taxonomy.yaml`. The report prints a hash of the rules, so a result always names the exact rules it used.
-2. **Refuse, don't guess.** The link builder auto-applies only normalising and known aliases (confidence 95 or more). An edit-distance guess is shown to a person but never written into a link (D-016).
+2. **Refuse, don't guess.** The link builder auto-applies only normalising and known aliases (confidence 95 or more). An edit-distance guess is shown by `check-url` and `audit` for a person to judge, but never written into a link; `build` refuses the row with its check code (D-016).
 3. **Ties stay ties.** Two equally close canonical values give "ambiguous" and no proposal (D-012).
 4. **Labels, not probabilities.** Confidence is a fixed tier attached to the method. The report says so wherever it shows one (D-011).
 5. **A share that never overstates.** Affected sessions over tagged sessions, floored to two decimals; untagged traffic is reported separately (D-013).
