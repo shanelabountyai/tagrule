@@ -6,6 +6,8 @@ Run every stop at once with `bash tools/demo.sh` from the repository root after 
 
 Every number quoted under "Output includes" is printed by the stop's own commands. `tests/test_demo.py` runs each stop's commands in a copy of the repository and fails if any quoted line is missing from the output, so this page cannot drift from the code without a red test.
 
+Last checked 2026-12-20 against a fresh `bash tools/demo.sh` on `main` at `2e2a46c` (closeout run, D-079): exit 0, and all 23 quoted lines below appeared in its output. On a machine where uv prints environment warnings (for example about `UV_NATIVE_TLS`), those lines also appear; they come from uv, not tagrule.
+
 ### 1. The rules are data
 
 The naming rules live in one YAML file. Its hash names the exact rules a run used; the report prints it.
@@ -108,7 +110,7 @@ cmp out/demo/report.html docs/demo/report.html
 cmp out/demo/fixes.csv docs/demo/fixes.csv
 ```
 
-Output includes: nothing; `cmp` prints nothing and exits 0 when the files are identical.
+Output includes: nothing; `cmp` prints nothing and exits 0 when the files are identical. Run through `bash tools/demo.sh`, this stop prints `out/demo/report.html = docs/demo/report.html` and `out/demo/fixes.csv = docs/demo/fixes.csv` when each `cmp` passes. If a file differs, `cmp` prints where, that line is missing, and the script still carries on and exits 0 (a `cmp … && echo` line is exempt from `set -e`). The byte-for-byte guard that fails on a difference is `tests/test_report.py::test_committed_example_report_regenerates_byte_for_byte`.
 
 Verified by: `tests/test_demo.py::test_stop[7]`; `tests/test_report.py::test_committed_example_report_regenerates_byte_for_byte`.
 
