@@ -53,7 +53,8 @@ Carried from `NEXT.md` (Phase 3 entry and the PR #4 review entry), with today's 
 | `build` echoes a `brief_id` with control characters to the terminal unescaped | D-076 | **Open.** |
 | `audit --out ''` writes into the current directory | D-076 | **Open.** |
 | Default `--rules` and `eval` paths are relative to the current directory (a hint is printed, D-062) | D-076, review L8 | **Open.** |
-| PRD Q1–Q14 at their defaults (company name, vocab, share denominator, floor, tiers, `--fix` threshold, campaign pattern, licence, model, merge policy, `utm_term`, `video` medium, two headline shares, macro check) | PRD section 16 | **Open**, Shane's. |
+| PRD Q1–Q14 at their defaults (company name, vocab, share denominator, floor, tiers, `--fix` threshold, campaign pattern, licence, model, merge policy, `utm_term`, `video` medium, two headline shares, macro check) | PRD section 16 | **Open**, Shane's. Q10 was overridden by D-077 for PRs #2–#4 only. |
+| `tools/demo.sh` stop 7 does not fail on drift: `cmp … && echo` is exempt from `set -e` and the script ends `exit 0`, so the CI step `bash tools/demo.sh` passes even if `docs/demo/` differs (pytest's `test_committed_example_report_regenerates_byte_for_byte` does fail) | Dec 24 review of PR #6, D-083 | **Open.** Code fix (e.g. `cmp … || exit 1`) left for a later PR; the closeout changes no code. |
 | No LICENSE file (MIT intended, D-021) | PRD Q8 | **Open**, Shane's. |
 | No accessibility scanner run; no test renders the report in a browser | NEXT Phase 3, D-068, D-069 | **Open.** Today's screenshot is a second look in headless Chromium, not a scan. |
 | persona-lab formats never read by tagrule runs (D-004, D-038, D-054) | NEXT Phase 3 | **No longer blocking**: tagrule is finished. Today's run has persona-lab in scope for a separate job; tagrule's docs were not changed to match it. |

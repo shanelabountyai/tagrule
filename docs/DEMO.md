@@ -110,7 +110,7 @@ cmp out/demo/report.html docs/demo/report.html
 cmp out/demo/fixes.csv docs/demo/fixes.csv
 ```
 
-Output includes: nothing; `cmp` prints nothing and exits 0 when the files are identical. Run through `bash tools/demo.sh`, this stop prints `out/demo/report.html = docs/demo/report.html` and `out/demo/fixes.csv = docs/demo/fixes.csv` after each `cmp` passes, and the script stops with a non-zero exit if either differs.
+Output includes: nothing; `cmp` prints nothing and exits 0 when the files are identical. Run through `bash tools/demo.sh`, this stop prints `out/demo/report.html = docs/demo/report.html` and `out/demo/fixes.csv = docs/demo/fixes.csv` when each `cmp` passes. If a file differs, `cmp` prints where, that line is missing, and the script still carries on and exits 0 (a `cmp … && echo` line is exempt from `set -e`). The byte-for-byte guard that fails on a difference is `tests/test_report.py::test_committed_example_report_regenerates_byte_for_byte`.
 
 Verified by: `tests/test_demo.py::test_stop[7]`; `tests/test_report.py::test_committed_example_report_regenerates_byte_for_byte`.
 
